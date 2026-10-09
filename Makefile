@@ -1,11 +1,27 @@
 # gcc -Wall main.c -l:libmxml4.a -I/opt/local/include/libmxml4 -L/opt/local/lib
+LIB = lib
+SRC = src
+INCLUDE = include
+BUILD = build
 
-main: main.c hashmap.o
-	gcc -Wall main.c lib/hashmap.o -l:libmxml4.a -I/opt/local/include/libmxml4 -Iinclude -L/opt/local/lib -o main
+I_LIBXML4 = -I/opt/local/include/libmxml4
+L_LIBXML4 = -L/opt/local/lib -l:libmxml4.a
 
-hashmap.o: src/hashmap.c include/hashmap.h
-	gcc -Wall -c src/hashmap.c -Iinclude -o lib/hashmap.o
+GCC_COMMAND = gcc -Wall -I$(INCLUDE) -L$(LIB)
+
+
+
+objects = $(LIB)/main.o $(LIB)/hashmap.o
+
+k_core: $(objects)
+	@$(GCC_COMMAND) -o $(BUILD)/k_core $(I_LIBXML4) $(objects) $(L_LIBXML4)
+
+$(LIB)/main.o: src/main.c
+	@$(GCC_COMMAND) -c -o $(LIB)/main.o $(SRC)/main.c
+
+$(LIB)/hashmap.o: $(SRC)/hashmap.c $(INCLUDE)/hashmap.h
+	@$(GCC_COMMAND) -c $(SRC)/hashmap.c -o $(LIB)/hashmap.o
 
 clean:
-	rm main | true
-	rm lib/* | true
+	rm -rf lib/*
+	rm -rf build/*

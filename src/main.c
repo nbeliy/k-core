@@ -3,7 +3,7 @@
 #include <assert.h>
 
 #include "/opt/local/include/libmxml4/mxml.h"
-#include "include/hashmap.h"
+#include "hashmap.h"
 
 struct Node {
     char *name;
