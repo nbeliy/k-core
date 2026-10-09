@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <graph id="G" edgedefault="undirected">
+    <node id="A"/>
+    <node id="B"/>
+    <node id="C"/>
+    <edge id="e1" source="A" target="B"/>
+    <edge id="e2" source="A" target="B"/>
+    <edge id="e3" source="B" target="C"/>
+  </graph>
+  <graph id="X" edgedefault="undirected">
+    <node id="X"/>
+    <node id="X"/>
+    <node id="X"/>
+    <edge id="x1" source="A" target="B"/>
+    <edge id="x2" source="A" target="B"/>
+    <edge id="x3" source="B" target="C"/>
+  </graph>
+</graphml>
