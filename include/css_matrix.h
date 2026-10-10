@@ -11,7 +11,20 @@
  */
 
 /** @brief Structure containing sparc matrix in compressed column */
-struct Csc_matrix;
+struct Csc_matrix{
+  char **col_label; /**< Column/node labels */
+  size_t *col_pointer; /**< Index of the beginning of column in value/row */
+  size_t n_columns; /**< Size of col_pointer array - 1,
+                           equal to number of columns */
+
+  char **v_label; /**< Value/edges labels */
+  float *v; /**< Values/edges weights */
+
+  size_t *row_index; /**< 0-index of row for corresponding value */
+  size_t n_values; /**< Size of row_index and v,
+                           equal to number of values */
+};
+
 typedef struct Csc_matrix csc_matrix_t;
 
 /** @brief Creates and allocates space for matrix, filling all values by 0
