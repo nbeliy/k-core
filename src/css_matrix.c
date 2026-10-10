@@ -5,6 +5,7 @@
 #include <math.h>  /* depricated sice C23 */
 #include <string.h>
 #include <stdbool.h>
+#include <assert.h>
 
 #include "css_matrix.h"
 

@@ -2,8 +2,6 @@
 #define CSS_MATRIX_H
 
 #include <stdlib.h>
-#include <stdio.h>
-#include <assert.h>
 
 /**
  * Defines compressed sparce column (CSC) matrix
