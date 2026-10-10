@@ -25,6 +25,10 @@ $(LIB)/hashmap.o: $(SRC)/hashmap.c $(INCLUDE)/hashmap.h
 $(LIB)/css_matrix.o: $(SRC)/css_matrix.c $(INCLUDE)/css_matrix.h
 	@$(GCC_COMMAND) -c $(SRC)/css_matrix.c -o $(LIB)/css_matrix.o
 
+test_matrix: $(LIB)/css_matrix.o test/test_css_matrix.c
+	@$(GCC_COMMAND) test/test_css_matrix.c  $(LIB)/css_matrix.o -o build/tests/test_matrix
+	./build/tests/test_matrix
+
 clean:
 	rm -rf lib/*
 	rm -rf build/*
