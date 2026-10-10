@@ -11,43 +11,131 @@
  */
 
 /** @brief Structure containing sparc matrix in compressed column */
-struct Csc_matrix;  
+struct Csc_matrix;
 typedef struct Csc_matrix csc_matrix_t;
 
 /** @brief Creates and allocates space for matrix, filling all values by 0
  * @param n_columns Number of columns to allocate
- * @param n_values Number of values to allocate
  * @param[out] pointer to initialized structure
  */
-csc_matrix_t *csc_matrix_new(size_t n_columns, size_t n_values);
+csc_matrix_t *csc_matrix_new(size_t n_columns);
 
 /** @brief Frees matrix */
 void csc_matrix_free(csc_matrix_t *self);
 
-/* Inserts new column at index */
+/** @brief Inserts new column at index
+ * @param self Matrix structure
+ * @param index Index of column to insert
+ * @param count Number of elements in column
+ * @param label Label of column
+ */
 void csc_matrix_add_column(csc_matrix_t *self,
     size_t index, size_t count, const char *label);
 
-/* Recalculates column indexes and verifies integrity */
-void csc_matrix_column_finalize(csc_matrix_t *self);
+/** @brief Recalculates column indexes and allocates values
+ * @param self Matrix structure
+ * @param[out] Calculated number of values
+ */
+size_t csc_matrix_column_finalize(csc_matrix_t *self);
 
 
-/* Inserts value at given row and column */
+/** @brief Inserts value at given row and column
+ *  @param self Matrix structure
+ *  @param row Row in wich value must be inserted
+ *  @param column Column in which value must be inserted
+ *  @param value Value to be inserted
+ */
 void csc_matrix_add_value(csc_matrix_t *self,
-    size_t row, size_t column, float value);
+    size_t row, size_t column, float value, const char *label);
 
-/* Creates new vector of given size and fill with provided values */
+/** @brief Creates new vector of given size and fill with provided values
+ *  @param size Size of vector to create, must be less than SIZE_MAX
+ *  @param value Value to fill newly created vector
+ *  @param[out] Pointer to newly created array
+ */
 float *vector_new(size_t size, float value);
 
-/* Applyes matrix on vector res = Mv,
- * n_cols is assumed to be equal to size of vector */
-float *Mv(const csc_matrix_t *M, const float *v);
+/** @brief Applyes matrix on vector res = Mv,
+ *  @param M Matrix
+ *  @param v Vector
+ *  @param size size of vector
+ *  @param[out] Result of operation, same size as v
+ */
+float *Mv(const csc_matrix_t *M, const float *v, size_t size);
 
-/* Applyes matrix on transposed vector res = v(t)M,
- * n_cols is assumed to be equal to size of vector */
-float *vM(const csc_matrix_t *M, const float *v);
+/** @brief Applyes matrix on vector res = v(t)M,
+ *  @param M Matrix
+ *  @param v Vector
+ *  @param size size of vector
+ *  @param[out] Result of operation, same size as v
+ */
+float *vM(const csc_matrix_t *M, const float *v, size_t size);
 
-/* Mask vector by other vector, vector is modified in place*/
+/** @brief Mask vector by other vector, vector is modified in place
+ *  @param v Vector to mask
+ *  @param mask Mask, if NULL, no masking is done
+ *  @param size Size of vector and mask
+ */
 void mask(float *v, const float *mask, size_t size);
 
+/** @brief Creates a new mask selecting elements equal to value
+ *  @param v Vector to mask
+ *  @param value Value to create mask
+ *  @param size Size of vector and mask
+ *  @param[out] Resulting mask
+ */
+float *mask_eq(const float *v, float value, size_t size);
+
+/** @brief Creates a new mask selecting elements greater or equal to value
+ *  @param v Vector to mask
+ *  @param value Value to create mask
+ *  @param size Size of vector and mask
+ *  @param[out] Resulting mask
+ */
+float *mask_ge(const float *v, float value, size_t size);
+
+/** @brief Creates a new mask selecting elements less or equal to value
+ *  @param v Vector to mask
+ *  @param value Value to create mask
+ *  @param size Size of vector and mask
+ *  @param[out] Resulting mask
+ */
+float *mask_le(const float *v, float value, size_t size);
+
+/** @brief Creates a new mask selecting elements greater to value
+ *  @param v Vector to mask
+ *  @param value Value to create mask
+ *  @param size Size of vector and mask
+ *  @param[out] Resulting mask
+ */
+float *mask_gt(const float *v, float value, size_t size);
+
+/** @brief Creates a new mask selecting elements less to value
+ *  @param v Vector to mask
+ *  @param value Value to create mask
+ *  @param size Size of vector and mask
+ *  @param[out] Resulting mask
+ */
+float *mask_lt(const float *v, float value, size_t size);
+
+/** @brief Returns minimum value of vector, considering mask
+ *  @param v Vector
+ *  @param mask Mask, if NULL, global minimum returned
+ *  @param size Size of vector and mask
+ */
+float min(const float *v, const float *mask, size_t size);
+
+/** @brief Returns maximum value of vector considering mask
+ *  @param v Vector
+ *  @param mask Mask, if NULL, global maximum returned
+ *  @param size Size of vector and mask
+ */
+float max(const float *v, const float *mask, size_t size);
+
+/** @brief Counts non-zero values in vector considering mask
+ *  @param v Vector
+ *  @param mask Mask, if NULL, global count returned
+ *  @param size Size of vector and mask
+ */
+size_t nnz(const float *v, const float *mask, size_t size);
 #endif // CSS_MATRIX_H

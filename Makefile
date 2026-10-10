@@ -22,9 +22,6 @@ $(LIB)/main.o: src/main.c
 $(LIB)/hashmap.o: $(SRC)/hashmap.c $(INCLUDE)/hashmap.h
 	@$(GCC_COMMAND) -c $(SRC)/hashmap.c -o $(LIB)/hashmap.o
 
-$(LIB)/hashmap.o: $(SRC)/hashmap.c $(INCLUDE)/hashmap.h
-	@$(GCC_COMMAND) -c $(SRC)/hashmap.c -o $(LIB)/hashmap.o
-
 $(LIB)/css_matrix.o: $(SRC)/css_matrix.c $(INCLUDE)/css_matrix.h
 	@$(GCC_COMMAND) -c $(SRC)/css_matrix.c -o $(LIB)/css_matrix.o
 
