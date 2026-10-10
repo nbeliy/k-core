@@ -11,7 +11,7 @@ GCC_COMMAND = gcc -Wall -I$(INCLUDE) -L$(LIB)
 
 
 
-objects = $(LIB)/main.o $(LIB)/hashmap.o
+objects = $(LIB)/main.o $(LIB)/hashmap.o $(LIB)/css_matrix.o
 
 k_core: $(objects)
 	@$(GCC_COMMAND) -o $(BUILD)/k_core $(I_LIBXML4) $(objects) $(L_LIBXML4)
@@ -21,6 +21,12 @@ $(LIB)/main.o: src/main.c
 
 $(LIB)/hashmap.o: $(SRC)/hashmap.c $(INCLUDE)/hashmap.h
 	@$(GCC_COMMAND) -c $(SRC)/hashmap.c -o $(LIB)/hashmap.o
+
+$(LIB)/hashmap.o: $(SRC)/hashmap.c $(INCLUDE)/hashmap.h
+	@$(GCC_COMMAND) -c $(SRC)/hashmap.c -o $(LIB)/hashmap.o
+
+$(LIB)/css_matrix.o: $(SRC)/css_matrix.c $(INCLUDE)/css_matrix.h
+	@$(GCC_COMMAND) -c $(SRC)/css_matrix.c -o $(LIB)/css_matrix.o
 
 clean:
 	rm -rf lib/*
