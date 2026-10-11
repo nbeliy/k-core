@@ -16,22 +16,10 @@ typedef struct {
     size_t index; /* Index of the node in order of apperance */
 } Node;
 
-Node *init_node(const char *id, size_t index) {
-  Node *vertex = (Node*)malloc(sizeof(Node));
-  const int n_chars = strlen(id) + 1;
-  char *label = (char*)malloc(sizeof(char) * n_chars);
-  strcpy(label, id);
-  printf("Adding %s at %lu\n", label, index);
-  vertex->label = label;
-  vertex->index = index;
-  return vertex;
-}
-
 /* Fuctions for creating hashmap */
 int node_compare(const void *a, const void *b, void *udata) {
     const Node *ua = a;
     const Node *ub = b;
-    printf("Comparing %s to %s\n", ua->label, ub->label);
     return strcmp(ua->label, ub->label);
 }
 
@@ -90,18 +78,12 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   mxml_node_t * node = mxmlIndexReset(i_node);
   mxmlIndexEnum(i_node);
   while (node != NULL){
-/*  for (node = mxmlIndexReset(i_node);
-       node != NULL;
-       node = mxmlIndexEnum(i_node)) {
-*/
     printf("New node %s at %p\n", mxmlElementGetAttr(node, "id"), node);
-    Node *vertex = init_node(mxmlElementGetAttr(node, "id"), v_count++);
-    hashmap_set(map, vertex);
+    Node vertex = {mxmlElementGetAttr(node, "id"), v_count++};
+    hashmap_set(map, &vertex);
     /* Hashmap copy object, so no need to keep it there */
     node = mxmlIndexEnum(i_node);
   }
-  Node *vertex = hashmap_get(map, "n2");
-  printf("Vertex at (%p)\n", vertex);
   mxmlIndexDelete(i_node); // index of nodes not needed
   /* Checking unicness of labels */
   assert((v_count == hashmap_count(map)) &&
@@ -110,18 +92,19 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
 
   /* Pass 2: counting edges */
   i_edge = mxmlIndexNew(graph, "edge", NULL);
-  for (mxml_node_t *node = mxmlIndexReset(i_edge);
-       node != NULL;
-       node = mxmlIndexEnum(i_edge)) {
+  node = mxmlIndexReset(i_edge);
+  mxmlIndexEnum(i_edge);
+  while (node != NULL){
     const char *id = mxmlElementGetAttr(node, "id");
     const char *source = mxmlElementGetAttr(node, "source");
     const char *target = mxmlElementGetAttr(node, "target");
     const char *directed = mxmlElementGetAttr(node, "directed");
+    printf("New edge %s: %s -> %s (%p)\n", id, source, target, node);
 
-    Node *v_source = hashmap_get(map, source);
-    printf("New edge %s: %s -> %s (%p)\n",
-        id, source, target, node);
-    Node *v_target = hashmap_get(map, target);
+    Node n_source = {source, 0};
+    Node n_target = {target, 0};
+    const Node *v_source = hashmap_get(map, &n_source);
+    const Node *v_target = hashmap_get(map, &n_target);
     if (v_source == NULL) {
       fprintf(stderr, "Edge %s (%s->%s): source node not found",
           id, source, target);
@@ -150,6 +133,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
       csc_matrix_add_column(matrix, v_target->index, 1,
           v_target->label);
     }
+    node = mxmlIndexEnum(i_node);
   }
   csc_matrix_column_finalize(matrix);
 
@@ -176,8 +160,8 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
       }
     }
 
-    Node *v_source = hashmap_get(map, source);
-    Node *v_target = hashmap_get(map, target);
+    const Node *v_source = hashmap_get(map, source);
+    const Node *v_target = hashmap_get(map, target);
     size_t row = v_target->index;
     size_t col = v_source->index;
 
@@ -186,8 +170,9 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
       csc_matrix_add_value(matrix, col, row, 1, id);
     }
   }
-  // free hashmap
-  mxmlIndexDelete(i_edge); // index of nodes not needed
+  // free stuff
+  hashmap_free(map);
+  mxmlIndexDelete(i_edge);
   mxmlDelete(graph);
   mxmlDelete(root);
 
