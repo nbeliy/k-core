@@ -63,11 +63,11 @@ void csc_matrix_free(csc_matrix_t *self){
 */
 void csc_matrix_add_column(csc_matrix_t *self,
     size_t index, size_t count, const char *label) {
+
   size_t values = self->n_values + count;
 
   assert(self->v == NULL && "Columns already has been initialized!");
   assert(index < self->n_columns && "Column index out of range!");
-  assert(count != SIZE_MAX && "Number of values too big!");
 
   if (label && (self->col_label[index] == NULL)) {
     size_t n = strlen(label) + 1;
@@ -75,11 +75,7 @@ void csc_matrix_add_column(csc_matrix_t *self,
     memcpy(str, label, n);
     self->col_label[index] = str;
   }
-
-  if (self->col_pointer[index] == SIZE_MAX)
-    self->col_pointer[index] = count;
-  else
-    self->col_pointer[index] += count;
+  self->col_pointer[index] += count;
   self->n_values = values;
 }
 
@@ -89,18 +85,23 @@ void csc_matrix_add_column(csc_matrix_t *self,
 size_t csc_matrix_column_finalize(csc_matrix_t *self) {
   size_t sum = self->n_values;
 
-  for (size_t i = self->n_columns; i >= 0; i--) {
+  for (size_t i = self->n_columns; i > 0; i--) {
     sum -= self->col_pointer[i];
     self->col_pointer[i] = sum;
   }
+  sum -= self->col_pointer[0];
+  self->col_pointer[0] = sum;
   assert(sum == 0 && "Unexpected total number of values!");
 
   /* Allocating rows and values arrays */
-  self->v_label = (char**)calloc(self->n_values, sizeof(char*));
-  self->v = (float*)calloc(self->n_values, sizeof(float));
+  self->v_label = (char**)malloc(self->n_values * sizeof(char*));
+  self->v = (float*)malloc(self->n_values * sizeof(float));
   self->row_index = (size_t*)malloc(self->n_values * sizeof(size_t));
-  for (int i = 0; i < self->n_values; i++)
+  for (size_t i = 0; i < self->n_values; i++) {
     self->row_index[i] = SIZE_MAX;
+    self->v[i] = 0.;
+    self->v_label[i] = NULL;
+  }
 
   return self->n_values;
 }

@@ -8,8 +8,15 @@
 int main() {
 
   /* Creating 3x3 matrix */
-  printf("Testing dense matrix\n");
+  printf("->Testing on dense matrix\n");
   csc_matrix_t *matrix = csc_matrix_new(3);
+  for (size_t i = 0; i < 4; i++) {
+    printf("counts values %lu:", i);
+    assert(matrix->col_pointer[i] == 0);
+    printf(" passed\n");
+  };
+
+  printf("-->Testing column declaration\n");
   csc_matrix_add_column(matrix, 0, 3, "A");
   csc_matrix_add_column(matrix, 1, 2, "B");
   csc_matrix_add_column(matrix, 1, 1, "B1");
@@ -27,27 +34,32 @@ int main() {
     assert(matrix->col_pointer[i] == 3);
     printf(" passed\n");
   };
-  printf("counts values %d:", 4);
-  assert(matrix->col_pointer[4] == 0);
+  printf("counts values %d:", 3);
+  assert(matrix->col_pointer[3] == 0);
   printf(" passed\n");
+
+  printf("-->Testing column initialization\n");
   csc_matrix_column_finalize(matrix);
   for (size_t i = 0; i < 3; i++) {
     printf("counts values %lu:", i);
     assert(matrix->col_pointer[i] == i * 3);
     printf(" passed\n");
   };
-  printf("counts values %d:", 4);
-  assert(matrix->col_pointer[4] == 9);
+  printf("counts values %d:", 3);
+  assert(matrix->col_pointer[3] == 9);
+  assert(matrix->n_values == 9);
   printf(" passed\n");
 
+  printf("--->Testing values allocation\n");
   for (size_t i = 0; i < 9; i++) {
     printf("row allocated %lu:", i);
     assert(matrix->row_index[i] == SIZE_MAX);
-    assert(matrix->v[i] == 0);
+    assert(matrix->v[i] == 0.);
     assert(matrix->v_label[i] == NULL);
     printf(" passed\n");
   };
 
+  printf("-->Testing value initialization\n");
   for (size_t row = 0; row < 3; row++){
     for (size_t col = 0; col < 3; col++){
       float val = 3.*row + col;

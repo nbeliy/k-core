@@ -15,13 +15,14 @@ GCC_COMMAND = gcc -Wall -I$(INCLUDE) -L$(LIB)
 CC = gcc
 CFLAGS = -Wall -I$(INCLUDE) -L$(LIB)
 
-objects = $(notdir $(patsubst %.c,%.o,$(wildcard $(SRC)/*.c)))
+objects = css_matrix.o  graphml.o  hashmap.o  main.o
 
 k_core: $(objects)
 	$(CC) $(CFLAGS) $(I_LIBXML4) $^ $(L_LIBXML4) -o $(BUILD)/$@
 
-test_matrix: $(LIB)/css_matrix.o test/test_css_matrix.c
-	$(GCC_COMMAND) test/test_css_matrix.c  $(LIB)/css_matrix.o -o build/tests/test_matrix
+test_matrix: css_matrix.o test/test_css_matrix.c
+	mkdir -p build/tests/
+	$(GCC_COMMAND) $^ -o build/tests/test_matrix
 	./build/tests/test_matrix
 
 $(objects): %.o: %.c
