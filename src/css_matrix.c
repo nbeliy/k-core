@@ -89,7 +89,7 @@ void csc_matrix_add_column(csc_matrix_t *self,
 size_t csc_matrix_column_finalize(csc_matrix_t *self) {
   size_t sum = self->n_values;
 
-  for (int i = self->n_columns + 1; i >= 0; i--) {
+  for (size_t i = self->n_columns; i >= 0; i--) {
     sum -= self->col_pointer[i];
     self->col_pointer[i] = sum;
   }
