@@ -1,12 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <graphml xmlns="http://graphml.graphdrawing.org/xmlns">
   <graph id="G" edgedefault="undirected">
-    <node id="A"/>
-    <node id="B"/>
-    <node id="C"/>
-    <edge id="e1" source="A" target="B"/>
-    <edge id="e2" source="A" target="B"/>
-    <edge id="e3" source="B" target="C"/>
+    <node id="n00_1"/>
+    <node id="n01_1"/>
+    <node id="n02_1"/>
+    <node id="n03_1"/>
+    <node id="n04_1"/>
+    <node id="n05_1"/>
+    <node id="n06_2"/>
+    <node id="n07_2"/>
+    <node id="n08_2"/>
+    <node id="n09_3"/>
+    <node id="n10_3"/>
+    <node id="n11_3"/>
+    <node id="n12_3"/>
+    <edge source="n00_1" target="n03_1"/>
+    <edge source="n01_1" target="n03_1"/>
+    <edge source="n02_1" target="n03_1"/>
+    <edge source="n03_1" target="n11_3"/>
+    <edge source="n04_1" target="n12_3"/>
+    <edge source="n05_1" target="n06_2"/>
+    <edge source="n06_2" target="n10_3"/>
+    <edge source="n06_2" target="n12_3"/>
+    <edge source="n07_2" target="n10_3"/>
+    <edge source="n07_2" target="n08_2"/>
+    <edge source="n08_2" target="n10_3"/>
+    <edge source="n09_3" target="n10_3"/>
+    <edge source="n09_3" target="n11_3"/>
+    <edge source="n09_3" target="n12_3"/>
+    <edge source="n10_3" target="n11_3"/>
+    <edge source="n10_3" target="n12_3"/>
+    <edge source="n11_3" target="n12_3"/>
   </graph>
   <graph id="X" edgedefault="undirected">
     <node id="X"/>

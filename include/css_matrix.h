@@ -2,6 +2,7 @@
 #define CSS_MATRIX_H
 
 #include <stdlib.h>
+#include <stdbool.h>
 
 /**
  * Defines compressed sparce column (CSC) matrix
@@ -89,6 +90,14 @@ float *vM(const csc_matrix_t *M, const float *v, size_t size);
  */
 void mask(float *v, const float *mask, size_t size);
 
+/** @brief Set values of vector to value considering mask
+ *  @param v Vector to mask
+ *  @param mask Mask, if NULL, no masking is done
+ *  @param value Value to set
+ *  @param size Size of vector and mask
+ */
+void set(float *v, const float *mask, float value, size_t size);
+
 /** @brief Creates a new mask selecting elements equal to value
  *  @param v Vector to mask
  *  @param value Value to create mask
@@ -149,4 +158,11 @@ float max(const float *v, const float *mask, size_t size);
  *  @param size Size of vector and mask
  */
 size_t nnz(const float *v, const float *mask, size_t size);
+
+/** @brief True if there's at least 1 non 0 element, considering mask
+ *  @param v Vector
+ *  @param mask Mask, if NULL, global count returned
+ *  @param size Size of vector and mask
+ */
+bool any(const float *v, const float *mask, size_t size);
 #endif // CSS_MATRIX_H

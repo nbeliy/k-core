@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <assert.h>
+#include <stdio.h>
 
 #include "css_matrix.h"
 
@@ -21,6 +22,9 @@ csc_matrix_t *csc_matrix_new(size_t n_columns) {
   assert(n_elem < SIZE_MAX && "Number of columns is too big!");
 
   csc_matrix_t *matrix = (csc_matrix_t*)malloc(sizeof(csc_matrix_t));
+  printf("Initializing new matrix with %lu columns at %p\n",
+      n_columns, matrix);
+
   matrix->n_columns = n_columns;
   matrix->n_values = 0;
 
@@ -40,6 +44,8 @@ void csc_matrix_free(csc_matrix_t *self){
 
   if (self == NULL)
     return;
+
+  printf("Freing matrix at %p\n", self);
 
   if (self->col_label) {
     for (i = 0; i < (self->n_columns + 1); i++)
@@ -83,6 +89,8 @@ void csc_matrix_add_column(csc_matrix_t *self,
  * Must be called after initializing all columns
  */
 size_t csc_matrix_column_finalize(csc_matrix_t *self) {
+  printf("Finalizing matrix at %p with %lu columns and %lu values\n",
+      self, self->n_columns, self->n_values);
   size_t sum = self->n_values;
 
   for (size_t i = self->n_columns; i > 0; i--) {
@@ -202,6 +210,17 @@ void mask(float *v, const float *mask, size_t size) {
     if (mask[i] == 0) v[i] = 0;
 }
 
+/** Set values of vector to value considering mask
+ */
+void set(float *v, const float *mask, float value, size_t size) {
+  for (size_t i = 0; i < size; i++) {
+    if (!mask)
+      v[i] = value;
+    else if (mask[i])
+      v[i] = value;
+  }
+}
+
 /** Creates a new mask selecting elements equal to value
  */
 float *mask_eq(const float *v, float value, size_t size){
@@ -278,4 +297,14 @@ size_t nnz(const float *v, const float *mask, size_t size) {
       res += 1;
   }
   return res;
+}
+
+/** True if there's at least 1 non 0 element, considering mask
+ */
+bool any(const float *v, const float *mask, size_t size) {
+  for (size_t i = 0; i < size; i++) {
+    if ((!mask || (mask[i])) && (v[i] != 0))
+      return true;
+  }
+  return false;
 }

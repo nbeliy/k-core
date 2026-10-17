@@ -76,13 +76,16 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   /* Pass 1, filling hashmap */
   v_count = 0;
   mxml_node_t * node = mxmlIndexReset(i_node);
-  mxmlIndexEnum(i_node);
-  while (node != NULL){
+  while ((node = mxmlIndexEnum(i_node)) != NULL){
     printf("New node %s at %p\n", mxmlElementGetAttr(node, "id"), node);
+    mxml_node_t *child = mxmlGetLastChild(node);
+    /* ignoring nodes containing soub-graphs */
+    if (child) {
+      printf("Subnode %p: %s\n", child, mxmlGetElement(child));
+      continue;
+    }
     Node vertex = {mxmlElementGetAttr(node, "id"), v_count++};
     hashmap_set(map, &vertex);
-    /* Hashmap copy object, so no need to keep it there */
-    node = mxmlIndexEnum(i_node);
   }
   mxmlIndexDelete(i_node); // index of nodes not needed
   /* Checking unicness of labels */
@@ -138,14 +141,14 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   csc_matrix_column_finalize(matrix);
 
   /* Pass 3: Adding edges */
-  i_edge = mxmlIndexNew(graph, "edge", "id");
-  for (mxml_node_t *node = mxmlIndexReset(i_edge);
-       node != NULL;
-       node = mxmlIndexEnum(i_edge)) {
+  node = mxmlIndexReset(i_edge);
+  mxmlIndexEnum(i_edge);
+  while (node != NULL){
     const char *id = mxmlElementGetAttr(node, "id");
     const char *source = mxmlElementGetAttr(node, "source");
     const char *target = mxmlElementGetAttr(node, "target");
     const char *directed = mxmlElementGetAttr(node, "directed");
+    printf("New edge %s: %s -> %s (%p)\n", id, source, target, node);
 
     bool oriented = graph_oriented;
     if (directed) {
@@ -160,8 +163,10 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
       }
     }
 
-    const Node *v_source = hashmap_get(map, source);
-    const Node *v_target = hashmap_get(map, target);
+    Node n_source = {source, 0};
+    Node n_target = {target, 0};
+    const Node *v_source = hashmap_get(map, &n_source);
+    const Node *v_target = hashmap_get(map, &n_target);
     size_t row = v_target->index;
     size_t col = v_source->index;
 
@@ -169,6 +174,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     if (!oriented) {
       csc_matrix_add_value(matrix, col, row, 1, id);
     }
+    node = mxmlIndexEnum(i_node);
   }
   // free stuff
   hashmap_free(map);
