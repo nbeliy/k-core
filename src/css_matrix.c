@@ -30,7 +30,6 @@ csc_matrix_t *csc_matrix_new(size_t n_columns) {
 
 
   matrix->col_label = (char**)calloc(n_elem, sizeof(char*));
-  matrix->v_label = NULL;
   matrix->v = NULL;
 
   matrix->col_pointer = (size_t*)calloc(n_elem, sizeof(size_t));
@@ -54,11 +53,6 @@ void csc_matrix_free(csc_matrix_t *self){
   }
   free(self->col_pointer);
 
-  if (self->v_label) {
-    for (i = 0; i < self->n_values; i++)
-      free(self->v_label[i]);
-    free(self->v_label);
-  }
   free(self->v);
   free(self->row_index);
   free(self);
@@ -102,13 +96,11 @@ size_t csc_matrix_column_finalize(csc_matrix_t *self) {
   assert(sum == 0 && "Unexpected total number of values!");
 
   /* Allocating rows and values arrays */
-  self->v_label = (char**)malloc(self->n_values * sizeof(char*));
   self->v = (float*)malloc(self->n_values * sizeof(float));
   self->row_index = (size_t*)malloc(self->n_values * sizeof(size_t));
   for (size_t i = 0; i < self->n_values; i++) {
     self->row_index[i] = SIZE_MAX;
     self->v[i] = 0.;
-    self->v_label[i] = NULL;
   }
 
   return self->n_values;
@@ -117,7 +109,7 @@ size_t csc_matrix_column_finalize(csc_matrix_t *self) {
 /** Inserts value at given row and column
  */
 void csc_matrix_add_value(csc_matrix_t *self,
-    size_t row, size_t column, float value, const char *label){
+    size_t row, size_t column, float value){
   size_t index, i_start, i_end;
   bool placed = false;
 
@@ -137,14 +129,6 @@ void csc_matrix_add_value(csc_matrix_t *self,
     }
   }
   assert(placed && "Coudn't place value, no rows aviable!");
-
-  /* Add value index if it hasn't been defined */
-  if (label && (self->v_label[index] == NULL)) {
-    size_t n = strlen(label) + 1;
-    char* str = (char*)malloc(n * sizeof(char));
-    memcpy(str, label, n);
-    self->v_label[index] = str;
-  }
 }
 
 /** Creates new vector of given size and fill with provided values

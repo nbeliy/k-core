@@ -1,14 +1,19 @@
-/*
- * Parces graphml file and create sparce matrix structure
+/** @file
+ * @brief Parces graphml file and create sparce matrix structure
 */
 #include <stdlib.h>
 #include <stdio.h>
 #include <assert.h>
 
+#include "xml.h"
 #include "graphml.h"
 #include "/opt/local/include/libmxml4/mxml.h"
 #include "hashmap.h"
 #include "css_matrix.h"
+
+#define BUFSIZE 4096
+#define STRLEN 4096
+#define MAXATTR 4
 
 /* Structure representing node in hashmap */
 typedef struct {
@@ -28,106 +33,195 @@ uint64_t node_hash(const void *item, uint64_t seed0, uint64_t seed1) {
     return hashmap_sip(node->label, strlen(node->label), seed0, seed1);
 }
 
-/* Load Graph from provided file, allocates sparce matrix
- * Parameters:
- *  const *char fname: filename of graphml file to load
- *  const *char gname: name of the graph to load, if empty,
- *                     first found graph will be loaded
+void free_attributes(char **values, size_t size) {
+  for (size_t i = 0; i < size; i++) {
+    free(values[i]);
+    values[i] = NULL;
+  }
+}
+
+void free_all(FILE *fp, yxml_t *x, struct hashmap *map,
+    csc_matrix_t *matrix, char **attributes, char **values, size_t size) {
+  if (x != NULL) {
+    xml_close(fp, x, false);
+    free(x);
+  }
+  fclose(fp);
+  hashmap_free(map);
+  csc_matrix_free(matrix);
+  free_attributes(values, size);
+  free_attributes(attributes, size);
+  free(values);
+}
+
+
+/** @biref Load Graph from provided file, allocates sparce matrix
+ *  @param Path to graphml file
+ *  @param Name of the graph to load, if NULL, first found graph will be loaded
+ *  @return Sparse matrix representing graph
  */
 csc_matrix_t *load_graph(const char *fname, const char *gname) {
-  mxml_node_t *root, *graph;
-  mxml_index_t *i_node, *i_edge;
-  csc_matrix_t *matrix;
-  size_t v_count;
-  bool graph_oriented;
+  FILE *fp;
+  /* yxml variables */
+  yxml_t *x = malloc(sizeof(yxml_t) + BUFSIZE);
+  yxml_ret_t r;
 
+  /* xml-parsing variables */
+  xml_position_t graph, node, edge;
+  bool graph_oriented;
+  char *attributes[MAXATTR]; /* Will hold attributes names */
+  char *values[MAXATTR] = {NULL}; /* Will hold attributes values */
+  long lvl; /* Level counter for XML navigation */
+
+  /* Matrix reletaed variables */
+  csc_matrix_t *matrix = NULL;
+  size_t v_count;
   struct hashmap *map = hashmap_new(
       sizeof(Node), 0, 0, 0,
       node_hash, node_compare, NULL, NULL);
 
-  root = mxmlLoadFilename(/*top*/NULL, NULL, fname);
+  for (size_t i = 0; i < MAXATTR; i++) {
+    attributes[i] = (char*)calloc(sizeof(char), STRLEN);
+  }
+
+  fp = fopen(fname, "rb");
+  if (fp == NULL) {
+    fprintf(stderr, "Can't open file at %s\n", fname);
+    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+    return NULL;
+  }
+  yxml_init(x, x+1, BUFSIZE);
+
   if ((gname == NULL) || (strlen(gname) == 0)) {
-    printf("Searching for first Graph...\n");
-    graph = mxmlFindElement(root, root, "graph",
-                            NULL, NULL, MXML_DESCEND_ALL);
+    printf("Searching for first Graph in %s...\n", fname);
   }
   else {
-    printf("Searching for Graph '%s'...\n", gname);
-    graph = mxmlFindElement(root, root, "graph",
-                            "id", gname, MXML_DESCEND_ALL);
+    printf("Searching for Graph '%s' in %s...\n", gname, fname);
   }
-  assert(graph != NULL && "No graph found!");
+
+  graph = xml_find_element(fp, x, "graphml", NULL, NULL, 0, 0);
+  if (graph.pos >= 0) {
+    printf("\tFound 'graphml' structure at %ld\n", graph.pos);
+  } else {
+    fprintf(stderr, "No 'graphml' structure found in file!\n");
+    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+    return NULL;
+  }
+
+  /* Looking for the graph */
+  graph = xml_find_element(fp, x, "graph", "id", gname, 0, -1);
+  if (graph.pos < 0) {
+    fprintf(stderr, "No matching graph found!\n");
+    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+    return NULL;
+  }
+  printf("\tGraph found at %ld (lvl: %ld)\n", graph.pos, graph.level);
+
+  strncpy(attributes[0], "id", STRLEN);
+  strncpy(attributes[1], "edgedefault", STRLEN);
+  values[0] = NULL;
+  values[1] = NULL;
+  xml_extract_attributes(fp, x, attributes, values, 2);
+  if (values[0] == NULL) {
+    fprintf(stderr, "Can't get id of graph!\n");
+    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+    return NULL;
+  }
+  if (values[1] == NULL) {
+    fprintf(stderr, "Can't get default orientation of graph!\n");
+    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+    return NULL;
+  }
 
   /* checking if graph is oriented or not */
-  const char * edgedefault = mxmlElementGetAttr(graph, "edgedefault");
-  if (strcmp(edgedefault, "undirected") == 0) {
+  if (strcmp(values[1], "undirected") == 0) {
     graph_oriented = false;
-    printf("Graph is undirected by default\n");
-  } else if (strcmp(edgedefault, "directed") == 0) {
-    graph_oriented = true;
-    printf("Graph is directed by default\n");
-  } else {
-    assert(false && "edgedefault must be either directed or undirected");
   }
+  else if (strcmp(values[1], "directed") == 0) {
+    graph_oriented = true;
+  }
+  else {
+    fprintf(stderr, "'edgedefault' must be either directed or undirected");
+    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+    return NULL;
+  }
+  if (graph_oriented)
+    printf("Loading oriented graph '%s'...\n", values[0]);
+  else
+    printf("Loading non-oriented graph '%s'...\n", values[0]);
+
+  /* No need for graph attributes */
+  free_attributes(values, 2);
 
   /* building indexes to nodes and edges */
-  i_node = mxmlIndexNew(graph, "node", "id");
-
-  /* Pass 1, filling hashmap */
+  printf("First pass: getting nodes...\n");
   v_count = 0;
-  mxml_node_t * node = mxmlIndexReset(i_node);
-  while ((node = mxmlIndexEnum(i_node)) != NULL){
-    printf("New node %s at %p\n", mxmlElementGetAttr(node, "id"), node);
-    mxml_node_t *child = mxmlGetLastChild(node);
-    /* ignoring nodes containing soub-graphs */
-    if (child) {
-      printf("Subnode %p: %s\n", child, mxmlGetElement(child));
-      continue;
+  lvl = 0;
+  while ((node = xml_find_element(fp, x, "node", "id", NULL, lvl, -1)).pos >= 0) {
+    xml_extract_attributes(fp, x, attributes, values, 1);
+    lvl += node.level;
+    printf("\tFound node '%s' at %ld (level %ld)\n",
+        values[0], node.pos, lvl);
+    xml_position_t sub_gr = xml_find_element(fp, x, "graph", "id", NULL, 0, 0);
+    if (sub_gr.pos >= 0) {
+      printf("\tNode contains subgraph\n");
     }
-    Node vertex = {mxmlElementGetAttr(node, "id"), v_count++};
-    hashmap_set(map, &vertex);
+    else {
+      /* Adding node to hashmap */
+      Node vertex = {values[0], v_count++};
+      hashmap_set(map, &vertex);
+    }
+    lvl += sub_gr.level;
+    free_attributes(values, 1);
   }
-  mxmlIndexDelete(i_node); // index of nodes not needed
-  /* Checking unicness of labels */
-  assert((v_count == hashmap_count(map)) &&
-      "Vertices counts mismuch, duplicated entires?");
+  printf("Found %ld nodes\n", v_count);
+  /* Checking uniqueness of nodes */
+  if (v_count != hashmap_count(map)) {
+    fprintf(stderr, "Expected %ld nodes, got %ld, duplicated nodes?",
+        v_count, hashmap_count(map));
+    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+    return NULL;
+  }
+
   matrix = csc_matrix_new(v_count);
 
   /* Pass 2: counting edges */
-  i_edge = mxmlIndexNew(graph, "edge", NULL);
-  node = mxmlIndexReset(i_edge);
-  mxmlIndexEnum(i_edge);
-  while (node != NULL){
-    const char *id = mxmlElementGetAttr(node, "id");
-    const char *source = mxmlElementGetAttr(node, "source");
-    const char *target = mxmlElementGetAttr(node, "target");
-    const char *directed = mxmlElementGetAttr(node, "directed");
-    printf("New edge %s: %s -> %s (%p)\n", id, source, target, node);
+  printf("Second pass: counting edges...\n");
+  /* Going back to beginning of graph */
+  fseek(fp, graph.pos, SEEK_SET);
+  xml_find_element(fp, x, "graph", NULL, NULL, 0, 0);
+  strncpy(attributes[0], "id", STRLEN);
+  strncpy(attributes[1], "source", STRLEN);
+  strncpy(attributes[2], "target", STRLEN);
+  strncpy(attributes[3], "directed", STRLEN);
+  lvl = 0;
+  while ((edge = xml_find_element(fp, x, "edge", "source", NULL, lvl, -1)).pos >= 0) {
+    bool oriented = graph_oriented;
+    xml_extract_attributes(fp, x, attributes, values, 4);
+    lvl += edge.level;
+    printf("\tFound edge '%s' from '%s' to '%s' at %ld (level %ld)\n",
+        values[0], values[1], values[2], edge.pos, lvl);
 
-    Node n_source = {source, 0};
-    Node n_target = {target, 0};
+    if (values[1] == NULL || values[2] == NULL) {
+      fprintf(stderr, "Both 'source' and 'target'  must be defined!");
+      free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+      return NULL;
+    }
+
+    /* Looking for the source and target nodes */
+    Node n_source = {values[1], 0};
+    Node n_target = {values[2], 0};
     const Node *v_source = hashmap_get(map, &n_source);
     const Node *v_target = hashmap_get(map, &n_target);
-    if (v_source == NULL) {
-      fprintf(stderr, "Edge %s (%s->%s): source node not found",
-          id, source, target);
-      assert(false);
-    }
-    if (v_target == NULL) {
-      fprintf(stderr, "Edge %s (%s->%s): target node not found",
-          id, source, target);
-      assert(false);
-    }
-    bool oriented = graph_oriented;
-    if (directed) {
-      if (strcmp(directed, "true") == 0) {
+    if (values[3] != NULL) {
+      if (strcmp(values[3], "true") == 0) {
         oriented = true;
-      } else if (strcmp(directed, "false") == 0) {
+      } else if (strcmp(values[3], "false") == 0) {
         oriented = false;
       } else {
-        fprintf(stderr, "Edge %s (%s->%s): oriented must "
-            "be either true or false!", id, source, target);
-        assert(false);
+        fprintf(stderr, "'directed' must be either true or false!");
+        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+        return NULL;
       }
     }
     csc_matrix_add_column(matrix, v_source->index, 1,
@@ -136,51 +230,61 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
       csc_matrix_add_column(matrix, v_target->index, 1,
           v_target->label);
     }
-    node = mxmlIndexEnum(i_node);
+
+    lvl += xml_skip_to_end(fp, x);
+    free_attributes(values, 4);
   }
+
   csc_matrix_column_finalize(matrix);
-
-  /* Pass 3: Adding edges */
-  node = mxmlIndexReset(i_edge);
-  mxmlIndexEnum(i_edge);
-  while (node != NULL){
-    const char *id = mxmlElementGetAttr(node, "id");
-    const char *source = mxmlElementGetAttr(node, "source");
-    const char *target = mxmlElementGetAttr(node, "target");
-    const char *directed = mxmlElementGetAttr(node, "directed");
-    printf("New edge %s: %s -> %s (%p)\n", id, source, target, node);
-
+  printf("Third pass: registering edges...\n");
+  fseek(fp, graph.pos, SEEK_SET);
+  xml_find_element(fp, x, "graph", NULL, NULL, 0, 0);
+  lvl = 0;
+  while ((edge = xml_find_element(fp, x, "edge", "source", NULL, lvl, -1)).pos >= 0) {
     bool oriented = graph_oriented;
-    if (directed) {
-      if (strcmp(directed, "true") == 0) {
-        oriented = true;
-      } else if (strcmp(directed, "false") == 0) {
-        oriented = false;
-      } else {
-        fprintf(stderr, "Edge %s (%s->%s): oriented must "
-            "be either true or false!", id, source, target);
-        assert(false);
-      }
+    xml_extract_attributes(fp, x, attributes, values, 4);
+    lvl += edge.level;
+    printf("\tFound edge '%s' from '%s' to '%s' at %ld (level %ld)\n",
+        values[0], values[1], values[2], edge.pos, lvl);
+
+    if (values[1] == NULL || values[2] == NULL) {
+      fprintf(stderr, "Both 'source' and 'target'  must be defined!");
+      free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+      return NULL;
     }
 
-    Node n_source = {source, 0};
-    Node n_target = {target, 0};
+    /* Looking for the source and target nodes */
+    Node n_source = {values[1], 0};
+    Node n_target = {values[2], 0};
     const Node *v_source = hashmap_get(map, &n_source);
     const Node *v_target = hashmap_get(map, &n_target);
     size_t row = v_target->index;
     size_t col = v_source->index;
-
-    csc_matrix_add_value(matrix, row, col, 1, id);
-    if (!oriented) {
-      csc_matrix_add_value(matrix, col, row, 1, id);
+    if (values[3] != NULL) {
+      if (strcmp(values[3], "true") == 0) {
+        oriented = true;
+      } else if (strcmp(values[3], "false") == 0) {
+        oriented = false;
+      } else {
+        fprintf(stderr, "'directed' must be either true or false!");
+        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+        return NULL;
+      }
     }
-    node = mxmlIndexEnum(i_node);
+    csc_matrix_add_value(matrix, row, col, 1);
+    if (!oriented) {
+      csc_matrix_add_value(matrix, col, row, 1);
+    }
+
+    lvl += xml_skip_to_end(fp, x);
+    free_attributes(values, 4);
   }
+
   // free stuff
-  hashmap_free(map);
-  mxmlIndexDelete(i_edge);
-  mxmlDelete(graph);
-  mxmlDelete(root);
+  printf("Closing file...\n");
+  r = xml_close(fp, x, true);
+  if (r < 0) xml_report_error(x, r);
+  free_all(fp, x, map, NULL, attributes, values, MAXATTR);
 
   return matrix;
 }

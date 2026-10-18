@@ -125,7 +125,6 @@ yxml_ret_t xml_close(FILE *fp, yxml_t *x, bool check) {
     if (r >= 0)
       r = yxml_eof(x);
   }
-  fclose(fp);
   return r;
 }
 

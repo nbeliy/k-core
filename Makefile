@@ -15,7 +15,7 @@ GCC_COMMAND = gcc -Wall -I$(INCLUDE) -L$(LIB)
 CC = gcc
 CFLAGS = -Wall -I$(INCLUDE) -L$(LIB)
 
-objects = css_matrix.o  graphml.o  hashmap.o  main.o
+objects = main.o graphml.o  hashmap.o xml.o yxml.o css_matrix.o
 
 k_core: $(objects)
 	$(CC) $(CFLAGS) $(I_LIBXML4) $^ $(L_LIBXML4) -o $(BUILD)/$@

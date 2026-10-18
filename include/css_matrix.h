@@ -16,7 +16,6 @@ struct Csc_matrix{
   size_t n_columns; /**< Size of col_pointer array - 1,
                            equal to number of columns */
 
-  char **v_label; /**< Value/edges labels */
   float *v; /**< Values/edges weights */
 
   size_t *row_index; /**< 0-index of row for corresponding value */
@@ -58,7 +57,7 @@ size_t csc_matrix_column_finalize(csc_matrix_t *self);
  *  @param value Value to be inserted
  */
 void csc_matrix_add_value(csc_matrix_t *self,
-    size_t row, size_t column, float value, const char *label);
+    size_t row, size_t column, float value);
 
 /** @brief Creates new vector of given size and fill with provided values
  *  @param size Size of vector to create, must be less than SIZE_MAX

@@ -1,6 +1,7 @@
 #ifndef XML_H
 #define XML_H
 #include <stdio.h>
+#include <stdbool.h>
 
 #include "yxml.h"
 
