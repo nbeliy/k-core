@@ -1,4 +1,3 @@
-# gcc -Wall main.c -l:libmxml4.a -I/opt/local/include/libmxml4 -L/opt/local/lib
 LIB = lib
 SRC = src
 INCLUDE = include
@@ -7,9 +6,6 @@ BUILD = build
 vpath %.c ./src
 vpath %.h ./include
 vpath %.o ./lib
-
-I_LIBXML4 = -I/opt/local/include/libmxml4
-L_LIBXML4 = -L/opt/local/lib -l:libmxml4.a
 
 GCC_COMMAND = gcc -Wall -I$(INCLUDE) -L$(LIB)
 CC = gcc

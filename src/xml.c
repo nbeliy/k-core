@@ -137,7 +137,7 @@ yxml_ret_t xml_close(FILE *fp, yxml_t *x, bool check) {
  *  Returns -1 if reached end of current element, or 0 if current element
  *  is not defined (root of XML).
  */
-long skip_to_end(FILE *fp, yxml_t *x) {
+long xml_skip_to_end(FILE *fp, yxml_t *x) {
   char ch;
   yxml_ret_t r;
   long el_count = 0;
@@ -179,14 +179,14 @@ long skip_to_end(FILE *fp, yxml_t *x) {
  * is after the search.
  *
  * For ex.
- *  find_element(..., 0, 0) will search for elements in the same layer only
- *  find_element(..., 0, 1) will search for elements in current layer and one layer below
- *  find_element(..., 0, -1) will search for elements in current layer and all layers below
+ *  xml_find_element(..., 0, 0) will search for elements in the same layer only
+ *  xml_find_element(..., 0, 1) will search for elements in current layer and one layer below
+ *  xml_find_element(..., 0, -1) will search for elements in current layer and all layers below
  *
  * Search will stop when bypassing up limit (or EOF), in which case the returned
  * position will be -1.
  */
-xml_position_t find_element(FILE* fp, yxml_t *x,
+xml_position_t xml_find_element(FILE* fp, yxml_t *x,
     const char *elem, const char *attr, const char *val,
     const int up, const int down) {
 
@@ -210,7 +210,7 @@ xml_position_t find_element(FILE* fp, yxml_t *x,
           search = false;
         } else if (down >= 0 && position.level > down){
             /* Skipping the element */
-            position.level += skip_to_end(fp, x);
+            position.level += xml_skip_to_end(fp, x);
         }
         break;
       case YXML_ELEMEND:

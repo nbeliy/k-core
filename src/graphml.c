@@ -3,11 +3,11 @@
 */
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <assert.h>
 
 #include "xml.h"
 #include "graphml.h"
-#include "/opt/local/include/libmxml4/mxml.h"
 #include "hashmap.h"
 #include "css_matrix.h"
 
