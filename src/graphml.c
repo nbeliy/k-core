@@ -66,13 +66,6 @@ void graphml_init(unsigned long strlen, unsigned long levels) {
 
 }
 
-
-
-/** @biref Load Graph from provided file, allocates sparce matrix
- *  @param Path to graphml file
- *  @param Name of the graph to load, if NULL, first found graph will be loaded
- *  @return Sparse matrix representing graph
- */
 csc_matrix_t *load_graph(const char *fname, const char *gname) {
   if (BUFSIZE == 0) {
     fprintf(stderr, "graphml hasn't been initialised!\n");
@@ -86,12 +79,12 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   /* xml-parsing variables */
   xml_position_t graph, node, edge;
   bool graph_oriented;
-  char *attributes[MAXATTR]; /* Will hold attributes names */
+  char *attributes[MAXATTR] = {NULL}; /* Will hold attributes names */
   char *values[MAXATTR] = {NULL}; /* Will hold attributes values */
   char buffer[STRLEN];
   long lvl; /* Level counter for XML navigation */
 
-  /* Matrix reletaed variables */
+  /* Matrix releted variables */
   csc_matrix_t *matrix = NULL;
   size_t v_count;
   struct hashmap *map = hashmap_new(
@@ -105,8 +98,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   fp = fopen(fname, "rb");
   if (fp == NULL) {
     fprintf(stderr, "Can't open file at %s\n", fname);
-    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-    return NULL;
+    goto error;
   }
   yxml_init(x, x+1, BUFSIZE);
 
@@ -123,16 +115,14 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     printf("\tFound 'graphml' structure at %s\n", buffer);
   } else {
     fprintf(stderr, "No 'graphml' structure found in file!\n");
-    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-    return NULL;
+    goto error;
   }
 
   /* Looking for the graph */
   graph = xml_find_element(fp, x, "graph", "id", gname, 0, -1);
   if (graph.pos < 0) {
     fprintf(stderr, "No matching graph found!\n");
-    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-    return NULL;
+    goto error;
   }
   xml_report_pos(graph, buffer, STRLEN);
   printf("\tGraph found at %s\n", buffer);
@@ -144,13 +134,11 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   xml_extract_attributes(fp, x, attributes, values, 2);
   if (values[0] == NULL) {
     fprintf(stderr, "Can't get id of graph!\n");
-    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-    return NULL;
+    goto error;
   }
   if (values[1] == NULL) {
     fprintf(stderr, "Can't get default orientation of graph!\n");
-    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-    return NULL;
+    goto error;
   }
 
   /* checking if graph is oriented or not */
@@ -162,8 +150,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   }
   else {
     fprintf(stderr, "'edgedefault' must be either directed or undirected");
-    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-    return NULL;
+    goto error;
   }
   if (graph_oriented)
     printf("Loading oriented graph '%s'...\n", values[0]);
@@ -201,8 +188,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   if (v_count != hashmap_count(map)) {
     fprintf(stderr, "Expected %ld nodes, got %ld, duplicated nodes?",
         v_count, hashmap_count(map));
-    free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-    return NULL;
+    goto error;
   }
 
   matrix = csc_matrix_new(v_count);
@@ -227,8 +213,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
 
     if (values[1] == NULL || values[2] == NULL) {
       fprintf(stderr, "Both 'source' and 'target'  must be defined!");
-      free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-      return NULL;
+      goto error;
     }
     if (values[3] != NULL) {
       if (strcmp(values[3], "true") == 0) {
@@ -237,8 +222,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
         oriented = false;
       } else {
         fprintf(stderr, "'directed' must be either true or false!");
-        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-        return NULL;
+        goto error;
       }
     }
 
@@ -249,13 +233,11 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     const Node *v_target = hashmap_get(map, &n_target);
     if (v_source == NULL) {
         fprintf(stderr, "Source node '%s' is not defined!\n", values[1]);
-        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-        return NULL;
+        goto error;
     }
     if (v_target == NULL) {
         fprintf(stderr, "Target node '%s' is not defined!\n", values[2]);
-        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-        return NULL;
+        goto error;
     }
     csc_matrix_add_column(matrix, v_source->index, 1,
         v_source->label);
@@ -283,6 +265,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
 
     if (values[1] == NULL || values[2] == NULL) {
       fprintf(stderr, "Both 'source' and 'target'  must be defined!");
+      goto error;
       free_all(fp, x, map, matrix, attributes, values, MAXATTR);
       return NULL;
     }
@@ -294,8 +277,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
         oriented = false;
       } else {
         fprintf(stderr, "'directed' must be either true or false!");
-        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-        return NULL;
+        goto error;
       }
     }
 
@@ -305,14 +287,12 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     const Node *v_source = hashmap_get(map, &n_source);
     const Node *v_target = hashmap_get(map, &n_target);
     if (v_source == NULL) {
-        fprintf(stderr, "Source node '%s' is not defined!", values[1]);
-        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-        return NULL;
+      fprintf(stderr, "Source node '%s' is not defined!", values[1]);
+      goto error;
     }
     if (v_target == NULL) {
-        fprintf(stderr, "Target node '%s' is not defined!", values[2]);
-        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
-        return NULL;
+      fprintf(stderr, "Target node '%s' is not defined!", values[2]);
+      goto error;
     }
     size_t row = v_target->index;
     size_t col = v_source->index;
@@ -330,6 +310,9 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   r = xml_close(fp, x, true);
   if (r < 0) xml_report_error(x, r);
   free_all(fp, x, map, NULL, attributes, values, MAXATTR);
-
   return matrix;
+
+error:
+  free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+  return NULL;
 }
