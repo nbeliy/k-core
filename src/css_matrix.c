@@ -1,4 +1,4 @@
-/** @brief @file css_matric.c */
+/** @brief @file css_matrix.c */
 #include <stdlib.h>
 #include <stdint.h>
 /*#include <float.h>  */

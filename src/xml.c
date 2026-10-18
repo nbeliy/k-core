@@ -10,9 +10,13 @@
 
 /* Private functions */
 
-/** Compares current element with provided element name, attribute and value.
+/** @file */
+
+/** @internal
+ * Compares current element with provided element name, attribute and value.
  * Supposed to be called immediately after YXML_ELEMSTART token.
  * Returns cursor to initial position, so all attributes can be parsed again.
+ * @endinternal
  */
 bool compare_element(FILE* fp, yxml_t *x, const char *elem,
                      const char *attr, const char *val) {
@@ -48,7 +52,7 @@ bool compare_element(FILE* fp, yxml_t *x, const char *elem,
 
 /* Reporting and error functions */
 
-/** Prints out yxml error to stderr */
+/** @internal Prints out yxml error to stderr */
 void xml_report_error(yxml_t *x, yxml_ret_t r) {
   switch (r) {
     case YXML_EEOF:
@@ -80,9 +84,11 @@ void xml_report_error(yxml_t *x, yxml_ret_t r) {
   }
 }
 
-/** Prints out to stdout the next size characters from streams and current position in the stream.
+/** @internal
+ * Prints out to stdout the next size characters from streams and current position in the stream.
  * The cursor is returned to original position so this function is transparent for yxml. Can be used for debugging to show the position of cursor and the next
  * symbols that will be read by yxml.
+ * @endinternal
  */
 void xml_report_str(FILE *fp, yxml_t *x, unsigned int size) {
   long pos = ftell(fp);
@@ -102,7 +108,8 @@ void xml_error(FILE *fp, yxml_t *x, yxml_ret_t r) {
   exit(r);
 }
 
-/** Finalizes the yxml parsing and closes file.
+/** @internal
+ * Finalizes the yxml parsing and closes file.
  * If check is true, then finalize the yxml, report error (if any),
  * and closes the file. Overwise just closes the file.
  * Do not liberate yxml buffer!
@@ -124,7 +131,8 @@ yxml_ret_t xml_close(FILE *fp, yxml_t *x, bool check) {
 
 /* Navigation functions */
 
-/** Advances in file until current element is closed
+/** @internal
+ * Advances in file until current element is closed
  *  Reads the file intill the YXML_ELEMEND token corresponding to
  *  current element.
  *  Returns -1 if reached end of current element, or 0 if current element
@@ -158,7 +166,8 @@ long skip_to_end(FILE *fp, yxml_t *x) {
 }
 
 
-/** Search for the next mathing element.
+/** @internal
+ * Search for the next mathing element.
  * Elements are matched by element name and optionally by attribute
  * name and value.
  *
@@ -228,7 +237,8 @@ xml_position_t find_element(FILE* fp, yxml_t *x,
 
 /* Attrinutes extracting */
 
-/** Extract provided attributes values.
+/** @internal
+ * Extract provided attributes values.
  * The attributes to extract are passed in attr_names array of *char, and
  * corresponding values are placed in attr_values array of *char.
  * All elements in attr_values sould be set to NULL, they will be allocated
@@ -270,7 +280,8 @@ size_t xml_extract_attributes(FILE *fp, yxml_t *x,
   return count;
 }
 
-/** Get next attribute name, must be used only after YXML_ELEMSTART or XML_ATTRSTART tokens.
+/** @internal
+ * Get next attribute name, must be used only after YXML_ELEMSTART or XML_ATTRSTART tokens.
  * Returns newly allocated chararray of size STRLEN. Freeing it is responsability of user.
 . Freeing it is responsability of user.*/
 char *xml_get_attribute_val(FILE* fp, yxml_t *x) {
@@ -299,7 +310,8 @@ char *xml_get_attribute_val(FILE* fp, yxml_t *x) {
   return attrval;
 }
 
-/** Get next attribute name, must be used only after YXML_ELEMSTART or XML_ATTRSTART tokens.
+/** @internal
+ * Get next attribute name, must be used only after YXML_ELEMSTART or XML_ATTRSTART tokens.
  *  Returns newly allocated chararray of size STRLEN. Freeing it is responsability of user.
  */
 char *xml_get_attribute(FILE *fp, yxml_t *x) {

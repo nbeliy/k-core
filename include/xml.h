@@ -4,9 +4,8 @@
 
 #include "yxml.h"
 
-/**
- * Set of high(er) level functions for parsing XML file
- * using yxml library
+/** @file src/xml.c
+ * @brief Set of high(er) level functions for parsing XML file using yxml library
  */
 
 /** @brief Return structure of element search
@@ -43,6 +42,7 @@ void xml_error(FILE *fp, yxml_t *x, yxml_ret_t r);
  *  @param fp Pointer to opened file
  *  @param x Buffer of parsed xml structure
  *  @param check Should the file be parsed to the end (true) or closed immediatly (false)
+ *  @return status after closed yxml structure
  */
 yxml_ret_t xml_close(FILE *fp, yxml_t *x, bool check);
 
@@ -51,7 +51,6 @@ yxml_ret_t xml_close(FILE *fp, yxml_t *x, bool check);
 /** @brief Advances in file until current element is closed
  *  @param fp Pointer to opened file
  *  @param x Buffer of parsed xml structure
- *  @param r Return code of last read character
  *  @param[out] Change in level: -1 unless cursor was at top level already then 0
  */
 long xml_skip_to_end(FILE *fp, yxml_t *x);
@@ -64,7 +63,7 @@ long xml_skip_to_end(FILE *fp, yxml_t *x);
  *  @param val Value of attribute to match, NULL if only presens of attribute is needed
  *  @param up How up the recursive search can go, if negative, search is unbound
  *  @param down How deep the recursive search can go, if negative, search is unbound
- *  @param[out] Structure with position just before matching element and level of cursor. If position is negative, no matching element is found.
+ *  @return Structure with position just before matching element and level of cursor. If position is negative, no matching element is found.
  */
 xml_position_t xml_find_element(FILE* fp, yxml_t *x,
     const char *elem, const char *attr, const char *val,
@@ -78,7 +77,7 @@ xml_position_t xml_find_element(FILE* fp, yxml_t *x,
  *  @param attr_names Array of attributes names to search
  *  @param attr_values Array of uninitialized chararray that will contain values
  *  @param size Size of attr_names and attr_values arrays
- *  @param[out] Number of retrieved values
+ *  @return Number of retrieved values
  */
 size_t xml_extract_attributes(FILE *fp, yxml_t *x,
     char ** const attr_names, char **attr_values, const size_t size);
@@ -86,14 +85,15 @@ size_t xml_extract_attributes(FILE *fp, yxml_t *x,
 /** @brief Get next attribute name, must be used only after YXML_ELEMSTART or XML_ATTRSTART tokens
  *  @param fp Pointer to opened file
  *  @param x Buffer of parsed xml structure
- *  @param[out] Pointer to newly allocated chararray containing attribute name
+ *  @return Pointer to newly allocated chararray containing attribute name
  */
 char *xml_get_attribute(FILE *fp, yxml_t *x);
 
 /** @brief Get attribute value, must be used only after xml_get_attribute() or XML_ATTRSTART token
  *  @param fp Pointer to opened file
  *  @param x Buffer of parsed xml structure
- *  @param[out] Pointer to newly allocated chararray containing attribute value
+ *  @return Pointer to newly allocated chararray containing attribute value
  */
 char *xml_get_attribute_val(FILE* fp, yxml_t *x);
+
 #endif /* XML_H */
