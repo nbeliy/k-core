@@ -14,6 +14,11 @@ int main(int argc, char *argv[]) {
   else
     matrix = load_graph(argv[1], NULL);
 
+  if (matrix == NULL) {
+    fprintf(stderr, "Failed to load graph!\n");
+    exit(10);
+  }
+
   // Getting degrees of full graph
   size_t size = matrix->n_columns;
 

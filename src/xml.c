@@ -22,7 +22,7 @@ bool compare_element(FILE* fp, yxml_t *x, const char *elem,
                      const char *attr, const char *val) {
   char *el_attr = NULL, *el_val = NULL;
   bool matches = false;
-  long pos;
+  xml_position_t pos;
 
   /* Element name mismatch */
   if (strcmp(x->elem, elem))
@@ -31,7 +31,8 @@ bool compare_element(FILE* fp, yxml_t *x, const char *elem,
   if (attr == NULL)
     return true;
 
-  pos = ftell(fp);
+  pos = xml_save_position(fp, x, 0);
+  pos.pos -= 1;
   while (!matches && (el_attr = xml_get_attribute(fp, x))) {
     el_val = xml_get_attribute_val(fp, x);
     if (strcmp(attr, el_attr) == 0) {
@@ -46,11 +47,33 @@ bool compare_element(FILE* fp, yxml_t *x, const char *elem,
     free(el_attr);
     free(el_val);
   }
-  fseek(fp, pos - 1, SEEK_SET);
+
+  xml_jump(fp, x, pos);
   return matches;
 }
 
 /* Reporting and error functions */
+
+/** Saves current position
+ */
+xml_position_t xml_save_position(FILE *fp, yxml_t const *x, long level){
+  xml_position_t pos = {ftell(fp),
+    x->line,
+    x->byte,
+    level
+    };
+  return pos;
+}
+
+/** @internal Jumps to previously saved position
+ */
+long xml_jump(FILE* fp, yxml_t *x, const xml_position_t pos) {
+  fseek(fp, pos.pos, SEEK_SET);
+  x->byte = pos.byte;
+  x->line = pos.line;
+  x->total = pos.pos;
+  return pos.level;
+}
 
 /** @internal Prints out yxml error to stderr */
 void xml_report_error(yxml_t *x, yxml_ret_t r) {
@@ -106,6 +129,13 @@ void xml_error(FILE *fp, yxml_t *x, yxml_ret_t r) {
   xml_report_error(x, r);
   fclose(fp);
   exit(r);
+}
+
+/** Put into buffer the human readable coordinates in of xml_position_t
+ */
+int xml_report_pos(xml_position_t pos, char *buffer, size_t size) {
+  return snprintf(buffer, size, "(%u:%lu, level %ld)",
+      pos.line + 1, pos.byte + 1, pos.level - 1);
 }
 
 /** @internal
@@ -193,7 +223,7 @@ xml_position_t xml_find_element(FILE* fp, yxml_t *x,
   char ch;
   yxml_ret_t r;
   bool found = false, search = true;
-  xml_position_t position = {ftell(fp), 0};
+  xml_position_t position = xml_save_position(fp, x, 0);
 
   while (search && (ch = fgetc(fp)) != EOF) {
     r = yxml_parse(x, ch);

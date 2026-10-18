@@ -46,12 +46,12 @@ void free_all(FILE *fp, yxml_t *x, struct hashmap *map,
     xml_close(fp, x, false);
     free(x);
   }
-  fclose(fp);
+  if (fp != NULL)
+    fclose(fp);
   hashmap_free(map);
   csc_matrix_free(matrix);
   free_attributes(values, size);
   free_attributes(attributes, size);
-  free(values);
 }
 
 
@@ -71,6 +71,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   bool graph_oriented;
   char *attributes[MAXATTR]; /* Will hold attributes names */
   char *values[MAXATTR] = {NULL}; /* Will hold attributes values */
+  char buffer[STRLEN];
   long lvl; /* Level counter for XML navigation */
 
   /* Matrix reletaed variables */
@@ -101,7 +102,8 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
 
   graph = xml_find_element(fp, x, "graphml", NULL, NULL, 0, 0);
   if (graph.pos >= 0) {
-    printf("\tFound 'graphml' structure at %ld\n", graph.pos);
+    xml_report_pos(graph, buffer, STRLEN);
+    printf("\tFound 'graphml' structure at %s\n", buffer);
   } else {
     fprintf(stderr, "No 'graphml' structure found in file!\n");
     free_all(fp, x, map, matrix, attributes, values, MAXATTR);
@@ -115,7 +117,8 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     free_all(fp, x, map, matrix, attributes, values, MAXATTR);
     return NULL;
   }
-  printf("\tGraph found at %ld (lvl: %ld)\n", graph.pos, graph.level);
+  xml_report_pos(graph, buffer, STRLEN);
+  printf("\tGraph found at %s\n", buffer);
 
   strncpy(attributes[0], "id", STRLEN);
   strncpy(attributes[1], "edgedefault", STRLEN);
@@ -160,15 +163,17 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   while ((node = xml_find_element(fp, x, "node", "id", NULL, lvl, -1)).pos >= 0) {
     xml_extract_attributes(fp, x, attributes, values, 1);
     lvl += node.level;
-    printf("\tFound node '%s' at %ld (level %ld)\n",
-        values[0], node.pos, lvl);
+    xml_report_pos(node, buffer, STRLEN);
+    printf("\tFound node '%s' at %s\n", values[0], buffer);
     xml_position_t sub_gr = xml_find_element(fp, x, "graph", "id", NULL, 0, 0);
     if (sub_gr.pos >= 0) {
       printf("\tNode contains subgraph\n");
     }
     else {
       /* Adding node to hashmap */
-      Node vertex = {values[0], v_count++};
+      char *id = (char*)calloc(sizeof(char*), strlen(values[0]) + 1);
+      strncpy(id, values[0], strlen(values[0]));
+      Node vertex = {id, v_count++};
       hashmap_set(map, &vertex);
     }
     lvl += sub_gr.level;
@@ -188,7 +193,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   /* Pass 2: counting edges */
   printf("Second pass: counting edges...\n");
   /* Going back to beginning of graph */
-  fseek(fp, graph.pos, SEEK_SET);
+  xml_jump(fp, x, graph);
   xml_find_element(fp, x, "graph", NULL, NULL, 0, 0);
   strncpy(attributes[0], "id", STRLEN);
   strncpy(attributes[1], "source", STRLEN);
@@ -199,20 +204,15 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     bool oriented = graph_oriented;
     xml_extract_attributes(fp, x, attributes, values, 4);
     lvl += edge.level;
-    printf("\tFound edge '%s' from '%s' to '%s' at %ld (level %ld)\n",
-        values[0], values[1], values[2], edge.pos, lvl);
+    xml_report_pos(node, buffer, STRLEN);
+    printf("\tFound edge '%s' from '%s' to '%s' at %s\n",
+        values[0], values[1], values[2], buffer);
 
     if (values[1] == NULL || values[2] == NULL) {
       fprintf(stderr, "Both 'source' and 'target'  must be defined!");
       free_all(fp, x, map, matrix, attributes, values, MAXATTR);
       return NULL;
     }
-
-    /* Looking for the source and target nodes */
-    Node n_source = {values[1], 0};
-    Node n_target = {values[2], 0};
-    const Node *v_source = hashmap_get(map, &n_source);
-    const Node *v_target = hashmap_get(map, &n_target);
     if (values[3] != NULL) {
       if (strcmp(values[3], "true") == 0) {
         oriented = true;
@@ -223,6 +223,22 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
         free_all(fp, x, map, matrix, attributes, values, MAXATTR);
         return NULL;
       }
+    }
+
+    /* Looking for the source and target nodes */
+    Node n_source = {values[1], 0};
+    Node n_target = {values[2], 0};
+    const Node *v_source = hashmap_get(map, &n_source);
+    const Node *v_target = hashmap_get(map, &n_target);
+    if (v_source == NULL) {
+        fprintf(stderr, "Source node '%s' is not defined!\n", values[1]);
+        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+        return NULL;
+    }
+    if (v_target == NULL) {
+        fprintf(stderr, "Target node '%s' is not defined!\n", values[2]);
+        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+        return NULL;
     }
     csc_matrix_add_column(matrix, v_source->index, 1,
         v_source->label);
@@ -237,15 +253,16 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
 
   csc_matrix_column_finalize(matrix);
   printf("Third pass: registering edges...\n");
-  fseek(fp, graph.pos, SEEK_SET);
+  xml_jump(fp, x, graph);
   xml_find_element(fp, x, "graph", NULL, NULL, 0, 0);
   lvl = 0;
   while ((edge = xml_find_element(fp, x, "edge", "source", NULL, lvl, -1)).pos >= 0) {
     bool oriented = graph_oriented;
     xml_extract_attributes(fp, x, attributes, values, 4);
     lvl += edge.level;
-    printf("\tFound edge '%s' from '%s' to '%s' at %ld (level %ld)\n",
-        values[0], values[1], values[2], edge.pos, lvl);
+    xml_report_pos(node, buffer, STRLEN);
+    printf("\tFound edge '%s' from '%s' to '%s' at %s\n",
+        values[0], values[1], values[2], buffer);
 
     if (values[1] == NULL || values[2] == NULL) {
       fprintf(stderr, "Both 'source' and 'target'  must be defined!");
@@ -253,13 +270,6 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
       return NULL;
     }
 
-    /* Looking for the source and target nodes */
-    Node n_source = {values[1], 0};
-    Node n_target = {values[2], 0};
-    const Node *v_source = hashmap_get(map, &n_source);
-    const Node *v_target = hashmap_get(map, &n_target);
-    size_t row = v_target->index;
-    size_t col = v_source->index;
     if (values[3] != NULL) {
       if (strcmp(values[3], "true") == 0) {
         oriented = true;
@@ -271,6 +281,24 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
         return NULL;
       }
     }
+
+    /* Looking for the source and target nodes */
+    Node n_source = {values[1], 0};
+    Node n_target = {values[2], 0};
+    const Node *v_source = hashmap_get(map, &n_source);
+    const Node *v_target = hashmap_get(map, &n_target);
+    if (v_source == NULL) {
+        fprintf(stderr, "Source node '%s' is not defined!", values[1]);
+        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+        return NULL;
+    }
+    if (v_target == NULL) {
+        fprintf(stderr, "Target node '%s' is not defined!", values[2]);
+        free_all(fp, x, map, matrix, attributes, values, MAXATTR);
+        return NULL;
+    }
+    size_t row = v_target->index;
+    size_t col = v_source->index;
     csc_matrix_add_value(matrix, row, col, 1);
     if (!oriented) {
       csc_matrix_add_value(matrix, col, row, 1);

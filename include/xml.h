@@ -5,7 +5,7 @@
 
 #include "yxml.h"
 
-/** @file src/xml.c
+/** @file
  * @brief Set of high(er) level functions for parsing XML file using yxml library
  */
 
@@ -13,9 +13,28 @@
  */
 typedef struct {
   long pos; /**< Stream position before the start of element */
+  unsigned line; /**< Line corresponding to position */
+  unsigned long byte; /**< Charachter position in the line */
   long level; /**< Level of found element, w.r.t. the level
                 of starting point of search */
 } xml_position_t;
+
+
+/** @brief Saves current position
+ *  @param fp Pointer to opened file
+ *  @param x Buffer of parsed xml structure
+ *  @param level level of structure
+ *  @return Saved position struct
+ */
+xml_position_t xml_save_position(FILE *fp, yxml_t const *x, long level);
+
+/** @brief Jumps to previously saved position
+ *  @param fp Pointer to opened file
+ *  @param x Buffer of parsed xml structure
+ *  @param pos Saved position struct
+ *  @return level of position
+ */
+long xml_jump(FILE* fp, yxml_t *x, const xml_position_t pos);
 
 /** Reporting and error functions */
 
@@ -31,6 +50,14 @@ void xml_report_error(yxml_t *x, yxml_ret_t r);
  *  @param size Number of characters to print
  */
 void xml_report_str(FILE *fp, yxml_t *x, unsigned int size);
+
+/** @brief Put into buffer the human readable coordinates in of xml_position_t
+ *  @param pos xml_position_t object to report
+ *  @param buffer Buffer to put report in
+ *  @param size Size of the buffer
+ *  @return Number of characters written
+ */
+int xml_report_pos(xml_position_t pos, char *buffer, size_t size);
 
 /** @brief Prints out the error and ungrasfully exit programm
  *  @param fp Pointer to opened file
