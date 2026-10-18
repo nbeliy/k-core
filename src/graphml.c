@@ -11,9 +11,11 @@
 #include "hashmap.h"
 #include "css_matrix.h"
 
-#define BUFSIZE 4096
-#define STRLEN 4096
 #define MAXATTR 4
+
+static unsigned long STRLEN = 0;
+static unsigned long long BUFSIZE = 0;
+
 
 /* Structure representing node in hashmap */
 typedef struct {
@@ -54,6 +56,17 @@ void free_all(FILE *fp, yxml_t *x, struct hashmap *map,
   free_attributes(attributes, size);
 }
 
+void graphml_init(unsigned long strlen, unsigned long levels) {
+  if (BUFSIZE != 0) {
+    fprintf(stderr, "graphml already initialized!\n");
+    exit(10);
+  }
+  STRLEN = strlen;
+  BUFSIZE = levels * STRLEN;
+
+}
+
+
 
 /** @biref Load Graph from provided file, allocates sparce matrix
  *  @param Path to graphml file
@@ -61,6 +74,10 @@ void free_all(FILE *fp, yxml_t *x, struct hashmap *map,
  *  @return Sparse matrix representing graph
  */
 csc_matrix_t *load_graph(const char *fname, const char *gname) {
+  if (BUFSIZE == 0) {
+    fprintf(stderr, "graphml hasn't been initialised!\n");
+    exit(10);
+  }
   FILE *fp;
   /* yxml variables */
   yxml_t *x = malloc(sizeof(yxml_t) + BUFSIZE);

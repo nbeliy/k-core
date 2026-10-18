@@ -8,6 +8,9 @@
 
 int main(int argc, char *argv[]) {
   csc_matrix_t* matrix;
+
+  graphml_init(25 * 8, 20);
+
   assert(argc >= 2);
   if (argc >=3)
     matrix = load_graph(argv[1], argv[2]);
