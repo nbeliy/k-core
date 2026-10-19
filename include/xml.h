@@ -21,12 +21,11 @@ typedef struct {
 
 
 /** @brief Saves current position
- *  @param fp Pointer to opened file
  *  @param x Buffer of parsed xml structure
  *  @param level level of structure
  *  @return Saved position struct
  */
-xml_position_t xml_save_position(FILE *fp, yxml_t const *x, long level);
+xml_position_t xml_save_position(yxml_t const *x, long level);
 
 /** @brief Jumps to previously saved position
  *  @param fp Pointer to opened file

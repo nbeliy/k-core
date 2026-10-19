@@ -31,7 +31,7 @@ bool compare_element(FILE* fp, yxml_t *x, const char *elem,
   if (attr == NULL)
     return true;
 
-  pos = xml_save_position(fp, x, 0);
+  pos = xml_save_position(x, 0);
   pos.pos -= 1;
   while (!matches && (el_attr = xml_get_attribute(fp, x))) {
     el_val = xml_get_attribute_val(fp, x);
@@ -56,8 +56,8 @@ bool compare_element(FILE* fp, yxml_t *x, const char *elem,
 
 /** Saves current position
  */
-xml_position_t xml_save_position(FILE *fp, yxml_t const *x, long level){
-  xml_position_t pos = {//ftell(fp),
+xml_position_t xml_save_position(yxml_t const *x, long level){
+  xml_position_t pos = {
     x->total,
     x->line,
     x->byte,
@@ -224,12 +224,12 @@ xml_position_t xml_find_element(FILE* fp, yxml_t *x,
   char ch;
   yxml_ret_t r;
   bool found = false, search = true;
-  xml_position_t position = xml_save_position(fp, x, 0);
+  xml_position_t position = xml_save_position(x, 0);
 
   while (search && (ch = fgetc(fp)) != EOF) {
     /* Saving last encountered '<' */
     if (ch == '<')
-      position = xml_save_position(fp, x, position.level);
+      position = xml_save_position(x, position.level);
 
     r = yxml_parse(x, ch);
     if (r < 0) xml_error(fp, x, r);

@@ -224,7 +224,8 @@ static void yxml_popstack(yxml_t *x) {
 	while(x->stack[x->stacklen]);
 }
 
-
+#pragma GCC diagnostic push /* Disabling [-Wunused-parameter] */
+#pragma GCC diagnostic ignored "-Wunused-parameter"
 static inline yxml_ret_t yxml_elemstart  (yxml_t *x, unsigned ch) { return yxml_pushstack(x, &x->elem, ch); }
 static inline yxml_ret_t yxml_elemname   (yxml_t *x, unsigned ch) { return yxml_pushstackc(x, ch); }
 static inline yxml_ret_t yxml_elemnameend(yxml_t *x, unsigned ch) { return YXML_ELEMSTART; }
@@ -1061,5 +1062,5 @@ yxml_ret_t yxml_eof(yxml_t *x) {
 	return YXML_OK;
 }
 
-
+#pragma GCC diagnostic pop
 /* vim: set noet sw=4 ts=4: */
