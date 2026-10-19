@@ -24,11 +24,14 @@ typedef struct {
 } Node;
 
 /* Fuctions for creating hashmap */
+#pragma GCC diagnostic push /* Need too keep udata for hashmap implementation */
+#pragma GCC diagnostic ignored "-Wunused-parameter"
 int node_compare(const void *a, const void *b, void *udata) {
     const Node *ua = a;
     const Node *ub = b;
     return strcmp(ua->label, ub->label);
 }
+#pragma GCC diagnostic pop
 
 uint64_t node_hash(const void *item, uint64_t seed0, uint64_t seed1) {
     const Node *node = item;
@@ -92,7 +95,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
       node_hash, node_compare, NULL, NULL);
 
   for (size_t i = 0; i < MAXATTR; i++) {
-    attributes[i] = (char*)calloc(sizeof(char), STRLEN);
+    attributes[i] = (char*)calloc(STRLEN, sizeof(char));
   }
 
   fp = fopen(fname, "rb");
@@ -180,7 +183,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     }
     else {
       /* Adding node to hashmap */
-      char *id = (char*)calloc(sizeof(char*), strlen(values[0]) + 1);
+      char *id = (char*)calloc(strlen(values[0]) + 1, sizeof(char));
       strncpy(id, values[0], strlen(values[0]));
       Node vertex = {id, v_count++};
       hashmap_set(map, &vertex);
