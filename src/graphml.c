@@ -164,11 +164,16 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   printf("First pass: getting nodes...\n");
   v_count = 0;
   lvl = 0;
-  while ((node = xml_find_element(fp, x, "node", "id", NULL, lvl, -1)).pos >= 0) {
-    xml_extract_attributes(fp, x, attributes, values, 1);
+  for (node = xml_find_element(fp, x, "node", "id", NULL, 0, -1);
+      node.pos >= 0;
+      node = xml_find_element(fp, x, "node", "id", NULL, lvl, -1)) {
     lvl += node.level;
+    node.level = lvl; /* Ugly, but I want to show the nesting level in graph */
+
+    xml_extract_attributes(fp, x, attributes, values, 1);
     xml_report_pos(node, buffer, STRLEN);
     printf("\tFound node '%s' at %s\n", values[0], buffer);
+    /* Looking if node contains a sub-graph */
     xml_position_t sub_gr = xml_find_element(fp, x, "graph", "id", NULL, 0, 0);
     if (sub_gr.pos >= 0) {
       printf("\tNode contains subgraph\n");
@@ -203,10 +208,14 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   strncpy(attributes[2], "target", STRLEN);
   strncpy(attributes[3], "directed", STRLEN);
   lvl = 0;
-  while ((edge = xml_find_element(fp, x, "edge", "source", NULL, lvl, -1)).pos >= 0) {
+  for (edge = xml_find_element(fp, x, "edge", "id", NULL, 0, -1);
+      edge.pos >= 0;
+      edge = xml_find_element(fp, x, "edge", "id", NULL, lvl, -1)) {
+    lvl += edge.level;
+    edge.level = lvl; /* Ugly, but I want to show the nesting level in graph */
+
     bool oriented = graph_oriented;
     xml_extract_attributes(fp, x, attributes, values, 4);
-    lvl += edge.level;
     xml_report_pos(edge, buffer, STRLEN);
     printf("\tFound edge '%s' from '%s' to '%s' at %s\n",
         values[0], values[1], values[2], buffer);
@@ -249,16 +258,21 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     lvl += xml_skip_to_end(fp, x);
     free_attributes(values, 4);
   }
-
   csc_matrix_column_finalize(matrix);
+
+  /* Third pass: registering edges */
   printf("Third pass: registering edges...\n");
   xml_jump(fp, x, graph);
   xml_find_element(fp, x, "graph", NULL, NULL, 0, 0);
   lvl = 0;
-  while ((edge = xml_find_element(fp, x, "edge", "source", NULL, lvl, -1)).pos >= 0) {
+  for (edge = xml_find_element(fp, x, "edge", "id", NULL, 0, -1);
+      edge.pos >= 0;
+      edge = xml_find_element(fp, x, "edge", "id", NULL, lvl, -1)) {
+    lvl += edge.level;
+    edge.level = lvl; /* Ugly, but I want to show the nesting level in graph */
+
     bool oriented = graph_oriented;
     xml_extract_attributes(fp, x, attributes, values, 4);
-    lvl += edge.level;
     xml_report_pos(edge, buffer, STRLEN);
     printf("\tFound edge '%s' from '%s' to '%s' at %s\n",
         values[0], values[1], values[2], buffer);

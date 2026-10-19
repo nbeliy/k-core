@@ -57,7 +57,8 @@ bool compare_element(FILE* fp, yxml_t *x, const char *elem,
 /** Saves current position
  */
 xml_position_t xml_save_position(FILE *fp, yxml_t const *x, long level){
-  xml_position_t pos = {ftell(fp),
+  xml_position_t pos = {//ftell(fp),
+    x->total,
     x->line,
     x->byte,
     level
@@ -135,7 +136,7 @@ void xml_error(FILE *fp, yxml_t *x, yxml_ret_t r) {
  */
 int xml_report_pos(xml_position_t pos, char *buffer, size_t size) {
   return snprintf(buffer, size, "(%u:%lu, level %ld)",
-      pos.line + 1, pos.byte + 1, pos.level - 1);
+      pos.line, pos.byte, pos.level - 1);
 }
 
 /** @internal
@@ -226,6 +227,10 @@ xml_position_t xml_find_element(FILE* fp, yxml_t *x,
   xml_position_t position = xml_save_position(fp, x, 0);
 
   while (search && (ch = fgetc(fp)) != EOF) {
+    /* Saving last encountered '<' */
+    if (ch == '<')
+      position = xml_save_position(fp, x, position.level);
+
     r = yxml_parse(x, ch);
     if (r < 0) xml_error(fp, x, r);
 
@@ -251,9 +256,6 @@ xml_position_t xml_find_element(FILE* fp, yxml_t *x,
           /* Stopping the search */
           search = false;
         }
-      case YXML_CONTENT:
-        position = xml_save_position(fp, x, position.level);
-        break;
       default:
           break;
     }
