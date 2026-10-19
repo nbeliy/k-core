@@ -9,7 +9,7 @@ vpath %.o ./lib
 
 GCC_COMMAND = gcc -Wall -I$(INCLUDE) -L$(LIB)
 CC = gcc
-CFLAGS = -Wall -I$(INCLUDE) -L$(LIB)
+CFLAGS = -Wall -Wextra -I$(INCLUDE) -L$(LIB)
 
 objects = main.o graphml.o  hashmap.o xml.o yxml.o css_matrix.o
 
