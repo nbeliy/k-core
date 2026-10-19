@@ -207,7 +207,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     bool oriented = graph_oriented;
     xml_extract_attributes(fp, x, attributes, values, 4);
     lvl += edge.level;
-    xml_report_pos(node, buffer, STRLEN);
+    xml_report_pos(edge, buffer, STRLEN);
     printf("\tFound edge '%s' from '%s' to '%s' at %s\n",
         values[0], values[1], values[2], buffer);
 
@@ -259,7 +259,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     bool oriented = graph_oriented;
     xml_extract_attributes(fp, x, attributes, values, 4);
     lvl += edge.level;
-    xml_report_pos(node, buffer, STRLEN);
+    xml_report_pos(edge, buffer, STRLEN);
     printf("\tFound edge '%s' from '%s' to '%s' at %s\n",
         values[0], values[1], values[2], buffer);
 

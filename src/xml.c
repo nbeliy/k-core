@@ -252,7 +252,7 @@ xml_position_t xml_find_element(FILE* fp, yxml_t *x,
           search = false;
         }
       case YXML_CONTENT:
-        position.pos = ftell(fp);
+        position = xml_save_position(fp, x, position.level);
         break;
       default:
           break;
