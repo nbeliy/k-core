@@ -36,27 +36,19 @@ int main(int argc, char *argv[]) {
     /* Calculating degrees of induced subgraph */
     matrix_Mv(matrix, mask, deg, size);
 
-    float min_deg = vec_min(deg, mask, size); /* Minimum deg- */
-    float max_deg = vec_max(deg, mask, size); /* Maximum deg- */
-
     /* If no nodes have higher degree than current k, no point to continue */
-    if (max_deg <= k) break;
+    if (vec_max(deg, mask, size) <= k) break;
 
-    /* If minimum deg below k, they belongs to corresponding core */
-    if (min_deg <= k) {
-      free(mask);
+    float min_deg = vec_min(deg, mask, size); /* Minimum deg- */
 
-      /* Selecting nodes with deg > k */
-      mask = vec_mask_gt(deg, k, size);
-      continue;
+    /* If all deg larger than k, they belong to corresponding core */
+    if (min_deg > k) {
+      vec_set(k_deg, mask, min_deg, size);
+      /* Next k to test is the min deg */
+      k = min_deg;
     }
-
-    /* All deg(v) > k, adding them to corresponding k-core */
-    vec_set(k_deg, mask, min_deg, size);
+    /* Re-selecting subgraph */
     free(mask);
-    /* Next k to test is the min deg */
-    k = min_deg;
-    /* Excluding nodes with deg(v) == min_deg */
     mask = vec_mask_gt(deg, k, size);
   }
 
@@ -64,5 +56,9 @@ int main(int argc, char *argv[]) {
     printf("Node %lu (%s): %f\n", i, matrix->col_label[i], k_deg[i]);
 
   }
+  free(k_deg);
+  free(mask);
+  free(deg);
+
   return 0;
 }
