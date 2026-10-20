@@ -1,0 +1,152 @@
+#include <string.h>
+#include <math.h>  /* depricated sice C23 */
+
+#include "vector.h"
+
+float *vector_new(size_t size, float value) {
+  float *res = (float*)malloc(size * sizeof(float));
+  for (size_t i = 0; i < size; i++)
+    res[i] = value;
+  return res;
+}
+
+float *vector_copy(const float *vec, size_t size) {
+  float *res = (float*)malloc(size * sizeof(float));
+  memcpy(res, vec, size * sizeof(float));
+  return res;
+}
+
+void vec_add(float *self, const float *oth, const float *mask, size_t size) {
+  for (size_t i = 0; i < size; i++) {
+    if (mask == NULL || mask[i])
+      self[i] += oth[i];
+  }
+}
+
+void vec_sub(float *self, const float *oth, const float *mask, size_t size){
+  for (size_t i = 0; i < size; i++) {
+    if (mask == NULL || mask[i])
+      self[i] -= oth[i];
+  }
+}
+
+void vec_scale(float *self, float scale, const float *mask, size_t size){
+  for (size_t i = 0; i < size; i++) {
+    if (mask == NULL || mask[i])
+      self[i] *= scale;
+  }
+}
+
+float vec_scalar(const float *v1, const float v2, const float *mask, size_t size){
+  float res = 0;
+  for (size_t i = 0; i < size; i++) {
+    if (mask == NULL || mask[i])
+      res += v1[i] * v2;
+  }
+  return res;
+}
+
+void vec_mask(float *v, const float *mask, size_t size){
+  if (mask == NULL) return;
+  for (size_t i = 0; i < size; i++) {
+    if (mask[i] == 0)
+      v[i] = 0;
+  }
+}
+
+void vec_set(float *v, const float *mask, float value, size_t size){
+  for (size_t i = 0; i < size; i++) {
+    if (mask == NULL || mask[i])
+      v[i] = value;
+  }
+}
+
+float *vec_mask_eq(const float *v, float value, size_t size){
+  float *mask = (float*)malloc(size * sizeof(float));
+  for (size_t i = 0; i < size; i++) {
+    if (v[i] == value)
+      mask[i] = 1;
+    else
+      mask[i] = 0;
+  }
+  return mask;
+}
+
+float *vec_mask_ge(const float *v, float value, size_t size){
+  float *mask = (float*)malloc(size * sizeof(float));
+  for (size_t i = 0; i < size; i++) {
+    if (v[i] >= value)
+      mask[i] = 1;
+    else
+      mask[i] = 0;
+  }
+  return mask;
+}
+
+float *vec_mask_le(const float *v, float value, size_t size){
+  float *mask = (float*)malloc(size * sizeof(float));
+  for (size_t i = 0; i < size; i++) {
+    if (v[i] <= value)
+      mask[i] = 1;
+    else
+      mask[i] = 0;
+  }
+  return mask;
+}
+
+float *vec_mask_gt(const float *v, float value, size_t size){
+  float *mask = (float*)malloc(size * sizeof(float));
+  for (size_t i = 0; i < size; i++) {
+    if (v[i] > value)
+      mask[i] = 1;
+    else
+      mask[i] = 0;
+  }
+  return mask;
+}
+
+float *vec_mask_lt(const float *v, float value, size_t size){
+  float *mask = (float*)malloc(size * sizeof(float));
+  for (size_t i = 0; i < size; i++) {
+    if (v[i] < value)
+      mask[i] = 1;
+    else
+      mask[i] = 0;
+  }
+  return mask;
+}
+
+float vec_min(const float *v, const float *mask, size_t size){
+  float res = INFINITY;
+  for (size_t i = 0; i < size; i++) {
+    if ((!mask || (mask[i])) && (v[i] < res))
+      res = v[i];
+  }
+  return res;
+}
+
+float vec_max(const float *v, const float *mask, size_t size){
+  float res = -INFINITY;
+  for (size_t i = 0; i < size; i++) {
+    if ((!mask || (mask[i])) && (v[i] > res))
+      res = v[i];
+  }
+  return res;
+}
+
+size_t nnz(const float *v, const float *mask, size_t size){
+  size_t res = 0;
+  for (size_t i = 0; i < size; i++) {
+    if ((!mask || (mask[i])) && (v[i] != 0))
+      res += 1;
+  }
+  return res;
+}
+
+bool any(const float *v, const float *mask, size_t size){
+  for (size_t i = 0; i < size; i++) {
+    if ((!mask || (mask[i])) && (v[i] != 0))
+      return true;
+  }
+  return false;
+}

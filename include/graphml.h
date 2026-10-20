@@ -1,7 +1,7 @@
 #ifndef GRAPHHML_H
 #define GRAPHHML_H
 
-#include "css_matrix.h"
+#include "matrix.h"
 
 /** @file
  * @brief Loadind and saving graph from/to graphml file.
@@ -28,7 +28,7 @@ void graphml_init(unsigned long strlen /**< Expected lenght of elements in bytes
  * to nodes and edges are ignored.
  * Elements of generated matrix are the counts of oriented edges between any given nodes. For unoriented graph, matrix will be symmetrical.
  */
-csc_matrix_t *load_graph(const char *fname, const char *gname);
+matrix_t *load_graph(const char *fname, const char *gname);
 
 #endif //GRAPHHML_H
 

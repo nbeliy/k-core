@@ -9,7 +9,7 @@
 #include "xml.h"
 #include "graphml.h"
 #include "hashmap.h"
-#include "css_matrix.h"
+#include "matrix.h"
 
 #define MAXATTR 4
 
@@ -46,7 +46,7 @@ void free_attributes(char **values, size_t size) {
 }
 
 void free_all(FILE *fp, yxml_t *x, struct hashmap *map,
-    csc_matrix_t *matrix, char **attributes, char **values, size_t size) {
+    matrix_t *matrix, char **attributes, char **values, size_t size) {
   if (x != NULL) {
     xml_close(fp, x, false);
     free(x);
@@ -54,7 +54,7 @@ void free_all(FILE *fp, yxml_t *x, struct hashmap *map,
   if (fp != NULL)
     fclose(fp);
   hashmap_free(map);
-  csc_matrix_free(matrix);
+  matrix_free(matrix);
   free_attributes(values, size);
   free_attributes(attributes, size);
 }
@@ -69,7 +69,7 @@ void graphml_init(unsigned long strlen, unsigned long levels) {
 
 }
 
-csc_matrix_t *load_graph(const char *fname, const char *gname) {
+matrix_t *load_graph(const char *fname, const char *gname) {
   if (BUFSIZE == 0) {
     fprintf(stderr, "graphml hasn't been initialised!\n");
     exit(10);
@@ -88,7 +88,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
   long lvl; /* Level counter for XML navigation */
 
   /* Matrix releted variables */
-  csc_matrix_t *matrix = NULL;
+  matrix_t *matrix = NULL;
   size_t v_count;
   struct hashmap *map = hashmap_new(
       sizeof(Node), 0, 0, 0,
@@ -199,7 +199,7 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     goto error;
   }
 
-  matrix = csc_matrix_new(v_count);
+  matrix = matrix_new(v_count);
 
   /* Pass 2: counting edges */
   printf("Second pass: counting edges...\n");
@@ -251,17 +251,15 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
         fprintf(stderr, "Target node '%s' is not defined!\n", values[2]);
         goto error;
     }
-    csc_matrix_add_column(matrix, v_source->index, 1,
-        v_source->label);
+    matrix_column_add(matrix, v_source->index, 1, v_source->label);
     if (!oriented) {
-      csc_matrix_add_column(matrix, v_target->index, 1,
-          v_target->label);
+      matrix_column_add(matrix, v_target->index, 1, v_target->label);
     }
 
     lvl += xml_skip_to_end(fp, x);
     free_attributes(values, 4);
   }
-  csc_matrix_column_finalize(matrix);
+  matrix_column_finalize(matrix);
 
   /* Third pass: registering edges */
   printf("Third pass: registering edges...\n");
@@ -313,9 +311,9 @@ csc_matrix_t *load_graph(const char *fname, const char *gname) {
     }
     size_t row = v_target->index;
     size_t col = v_source->index;
-    csc_matrix_add_value(matrix, row, col, 1);
+    matrix_value_add(matrix, row, col, 1);
     if (!oriented) {
-      csc_matrix_add_value(matrix, col, row, 1);
+      matrix_value_add(matrix, col, row, 1);
     }
 
     lvl += xml_skip_to_end(fp, x);

@@ -2,12 +2,13 @@
 #include <stdio.h>
 #include <assert.h>
 
-#include "css_matrix.h"
+#include "matrix.h"
+#include "vector.h"
 #include "graphml.h"
 
 
 int main(int argc, char *argv[]) {
-  csc_matrix_t* matrix;
+  matrix_t* matrix;
 
   graphml_init(25 * 8, 20);
 
@@ -28,11 +29,15 @@ int main(int argc, char *argv[]) {
   float k = 0; /* Current shell index */
   float *k_deg = vector_new(size, 0); /* Shell indexes of individual nodes */
   float *mask = vector_new(size, 1); /* Current selection of subgraph */
+
+  float *deg = vector_new(size, 0); /* Will contain external degrees of subgraph */
   while (any(mask, NULL, size)) { /* While subgraph contains at least one node */
-    /* Outbound half-degrees of current sub-graph */
-    float *deg = Mv(matrix, mask, size); /* The deg- ofnodes in sub-graph */
-    float min_deg = min(deg, mask, size); /* Minimum deg- */
-    float max_deg = max(deg, mask, size); /* Maximum deg- */
+    vec_set(deg, NULL, 0, size);
+    /* Calculating degrees of induced subgraph */
+    matrix_Mv(matrix, mask, deg, size);
+
+    float min_deg = vec_min(deg, mask, size); /* Minimum deg- */
+    float max_deg = vec_max(deg, mask, size); /* Maximum deg- */
 
     /* If no nodes have higher degree than current k, no point to continue */
     if (max_deg <= k) break;
@@ -40,20 +45,19 @@ int main(int argc, char *argv[]) {
     /* If minimum deg below k, they belongs to corresponding core */
     if (min_deg <= k) {
       free(mask);
+
       /* Selecting nodes with deg > k */
-      mask = mask_gt(deg, k, size);
-      free(deg);
+      mask = vec_mask_gt(deg, k, size);
       continue;
     }
 
     /* All deg(v) > k, adding them to corresponding k-core */
-    set(k_deg, mask, min_deg, size);
+    vec_set(k_deg, mask, min_deg, size);
     free(mask);
     /* Next k to test is the min deg */
     k = min_deg;
     /* Excluding nodes with deg(v) == min_deg */
-    mask = mask_gt(deg, k, size);
-    free(deg);
+    mask = vec_mask_gt(deg, k, size);
   }
 
   for (size_t i = 0; i < size; i++) {
