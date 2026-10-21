@@ -80,7 +80,7 @@ void vec_set(float *v, const float *mask, float value, size_t size);
  * @param size Size of vector and mask
  * @return Resulting mask
  */
-float *vec_mask_eq(const float *v, float value, size_t size);
+void vec_mask_eq(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Creates a new mask selecting elements greater or equal to value
@@ -89,7 +89,7 @@ float *vec_mask_eq(const float *v, float value, size_t size);
  * @param size Size of vector and mask
  * @return Resulting mask
  */
-float *vec_mask_ge(const float *v, float value, size_t size);
+void vec_mask_ge(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Creates a new mask selecting elements less or equal to value
@@ -98,7 +98,7 @@ float *vec_mask_ge(const float *v, float value, size_t size);
  * @param size Size of vector and mask
  * @return Resulting mask
  */
-float *vec_mask_le(const float *v, float value, size_t size);
+void vec_mask_le(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Creates a new mask selecting elements greater to value
@@ -107,7 +107,7 @@ float *vec_mask_le(const float *v, float value, size_t size);
  * @param size Size of vector and mask
  * @return Resulting mask
  */
-float *vec_mask_gt(const float *v, float value, size_t size);
+void vec_mask_gt(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Creates a new mask selecting elements less to value
@@ -116,7 +116,7 @@ float *vec_mask_gt(const float *v, float value, size_t size);
  * @param size Size of vector and mask
  * @return Resulting mask
  */
-float *vec_mask_lt(const float *v, float value, size_t size);
+void vec_mask_lt(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Returns minimum value of vector, considering mask

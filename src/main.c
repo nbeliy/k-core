@@ -48,8 +48,7 @@ int main(int argc, char *argv[]) {
       k = min_deg;
     }
     /* Re-selecting subgraph */
-    free(mask);
-    mask = vec_mask_gt(deg, k, size);
+    vec_mask_gt(deg, k, mask, size);
   }
 
   for (size_t i = 0; i < size; i++) {
