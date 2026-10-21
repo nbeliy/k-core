@@ -4,6 +4,11 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+/** @file
+ * @brief Definition of vectors and various vector operations
+ */
+
+
 /**
  * @brief Creates new vector of given size and fill with provided values
  * @param size Size of vector to create
