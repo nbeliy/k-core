@@ -124,7 +124,7 @@ float vec_max(const float *v, const float *mask, size_t size){
   return res;
 }
 
-size_t nnz(const float *v, const float *mask, size_t size){
+size_t vec_nnz(const float *v, const float *mask, size_t size){
   size_t res = 0;
   for (size_t i = 0; i < size; i++) {
     if ((!mask || (mask[i])) && (v[i] != 0))
@@ -133,7 +133,7 @@ size_t nnz(const float *v, const float *mask, size_t size){
   return res;
 }
 
-bool any(const float *v, const float *mask, size_t size){
+bool vec_any(const float *v, const float *mask, size_t size){
   for (size_t i = 0; i < size; i++) {
     if ((!mask || (mask[i])) && (v[i] != 0))
       return true;

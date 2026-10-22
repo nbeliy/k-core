@@ -21,7 +21,7 @@ float *algo_k_core(matrix_t *graph) {
   float *deg = vector_new(size, 0);
 
   /* While induced subgraph contains at least one node */
-  while (any(mask, NULL, size)) {
+  while (vec_any(mask, NULL, size)) {
     /* Calculating degrees of induced subgraph:
      * by deg = G * mask_G\prim:
      *  deg will contain number of edges connecting nodes from G\prim to given node.

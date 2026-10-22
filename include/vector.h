@@ -149,7 +149,7 @@ float vec_max(const float *v, const float *mask, size_t size);
  * @param mask Mask, if NULL, global count returned
  * @param size Size of vector and mask
  */
-size_t nnz(const float *v, const float *mask, size_t size);
+size_t vec_nnz(const float *v, const float *mask, size_t size);
 
 /**
  * @brief True if there's at least 1 non 0 element, considering mask
@@ -157,7 +157,7 @@ size_t nnz(const float *v, const float *mask, size_t size);
  * @param mask Mask, if NULL, global count returned
  * @param size Size of vector and mask
  */
-bool any(const float *v, const float *mask, size_t size);
+bool vec_any(const float *v, const float *mask, size_t size);
 
 /**
  * @brief Indexed element of vector, needed for permutations
