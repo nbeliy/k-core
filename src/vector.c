@@ -140,3 +140,24 @@ bool any(const float *v, const float *mask, size_t size){
   }
   return false;
 }
+
+
+int elem_cmp(const void* a, const void* b) {
+  elem_indexed_t arg1 = *(const elem_indexed_t*)a;
+  elem_indexed_t arg2 = *(const elem_indexed_t*)b;
+
+  if (arg1.value < arg2.value) return -1;
+  if (arg1.value > arg2.value) return 1;
+  return 0;
+}
+
+elem_indexed_t *vec_sort(const float *vec, size_t size) {
+  elem_indexed_t *sorted = (elem_indexed_t*)malloc(
+      size * sizeof(elem_indexed_t));
+  for (size_t i = 0; i < size; i++){
+    sorted[i].index = i;
+    sorted[i].value = vec[i];
+  }
+  qsort(sorted, size, sizeof(elem_indexed_t), elem_cmp);
+  return sorted;
+}

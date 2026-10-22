@@ -24,12 +24,22 @@ int main(int argc, char *argv[]) {
     exit(10);
   }
 
-
+  printf("Decomposition into k-cores\n");
   float *k_deg = algo_k_core(matrix);
+  elem_indexed_t * k_sorted = vec_sort(k_deg, matrix->n_columns);
+  free(k_deg);
+  int core = -1;
   for (size_t i = 0; i < matrix->n_columns; i++) {
-    printf("Node %lu (%s): %.0f\n", i, matrix->col_label[i], k_deg[i]);
+    size_t index = k_sorted[i].index;
+    int value = k_sorted[i].value;
+    if (value != core) {
+      core = value;
+      printf("\nCore %d:\n\t", core);
+    }
+    printf("'%s', ", matrix->col_label[index]);
 
   }
-  free(k_deg);
+  printf("\n");
+  free(k_sorted);
   return 0;
 }

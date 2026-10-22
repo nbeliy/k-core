@@ -8,6 +8,10 @@
  * @brief Definition of vectors and various vector operations
  */
 
+/**
+ * @brief A shortcut to vector (array of float)
+ */
+typedef float* vector_t;
 
 /**
  * @brief Creates new vector of given size and fill with provided values
@@ -154,4 +158,28 @@ size_t nnz(const float *v, const float *mask, size_t size);
  * @param size Size of vector and mask
  */
 bool any(const float *v, const float *mask, size_t size);
+
+/**
+ * @brief Indexed element of vector, needed for permutations
+ */
+typedef struct {
+  size_t index; /**< Index of element */
+  float value; /**< Value of element */
+} elem_indexed_t;
+
+/**
+ * @brief Compares values of two elements of vector
+ * @param a First element
+ * @param b Second element
+ * @return 0, if values are equal, -1 if a < b, +1 if a > b
+ */
+int elem_cmp(const void* a, const void* b);
+
+/**
+ * @brief Sort vector in ascending order
+ * @param vec Vector to sort
+ * @param size Size of a vector
+ * @return New array of indexed elements, sorted by values in ascending order
+ */
+elem_indexed_t *vec_sort(const float *vec, size_t size);
 #endif /* VECTOR_H */
