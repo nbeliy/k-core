@@ -62,7 +62,7 @@ void vec_scale(float *self, float scale, const float *mask, size_t size);
  * @param size Size of vector
  * @return Scalar product
  */
-float vec_scalar(const float *v1, const float v2, const float *mask, size_t size);
+float vec_scalar(const float *v1, const float *v2, const float *mask, size_t size);
 
 
 /**
@@ -167,7 +167,7 @@ bool vec_any(const float *v, const float *mask, size_t size);
  * @param size Size of vectors and mask
  * @return true if vectors are same
  */
-bool vec_eq(const vector_t *v1, const vector_t *v2, const vector_t *mask,
+bool vec_eq(const vector_t v1, const vector_t v2, const vector_t mask,
     size_t size);
 
 /**
