@@ -3,13 +3,14 @@
 #include <stdint.h>
 #include <assert.h>
 
-#include "css_matrix.h"
+#include "matrix.h"
+#include "vector.h"
 
 int main() {
 
   /* Creating 3x3 matrix */
   printf("->Testing on dense matrix\n");
-  csc_matrix_t *matrix = csc_matrix_new(3);
+  matrix_t *matrix = matrix_new(3);
   for (size_t i = 0; i < 4; i++) {
     printf("counts values %lu:", i);
     assert(matrix->col_pointer[i] == 0);
@@ -17,12 +18,12 @@ int main() {
   };
 
   printf("-->Testing column declaration\n");
-  csc_matrix_add_column(matrix, 0, 3, "A");
-  csc_matrix_add_column(matrix, 1, 2, "B");
-  csc_matrix_add_column(matrix, 1, 1, "B1");
-  csc_matrix_add_column(matrix, 2, 1, NULL);
-  csc_matrix_add_column(matrix, 2, 1, NULL);
-  csc_matrix_add_column(matrix, 2, 1, NULL);
+  matrix_column_add(matrix, 0, 3, "A");
+  matrix_column_add(matrix, 1, 2, "B");
+  matrix_column_add(matrix, 1, 1, "B1");
+  matrix_column_add(matrix, 2, 1, NULL);
+  matrix_column_add(matrix, 2, 1, NULL);
+  matrix_column_add(matrix, 2, 1, NULL);
   printf("number of columns:");
   assert(matrix->n_columns == 3);
   printf(" passed\n");
@@ -39,7 +40,7 @@ int main() {
   printf(" passed\n");
 
   printf("-->Testing column initialization\n");
-  csc_matrix_column_finalize(matrix);
+  matrix_column_finalize(matrix);
   for (size_t i = 0; i < 3; i++) {
     printf("counts values %lu:", i);
     assert(matrix->col_pointer[i] == i * 3);
@@ -55,7 +56,6 @@ int main() {
     printf("row allocated %lu:", i);
     assert(matrix->row_index[i] == SIZE_MAX);
     assert(matrix->v[i] == 0.);
-    assert(matrix->v_label[i] == NULL);
     printf(" passed\n");
   };
 
@@ -64,7 +64,7 @@ int main() {
     for (size_t col = 0; col < 3; col++){
       float val = 3.*row + col;
       printf("insert (%lu, %lu) = %f:", row, col, val);
-      csc_matrix_add_value(matrix, row, col, val, NULL);
+      matrix_value_add(matrix, row, col, val);
       for (size_t i = 0; i < 9; i++)
       assert(matrix->v[3*col + row] == val);
       printf(" passed\n");
@@ -73,117 +73,120 @@ int main() {
 
   /* testing vectors */
   float *v1 = vector_new(3, 0);
+  float *res = vector_new(3, 0);
   v1[0] = 1;
   printf("testing (%f, %f, %f):", v1[0], v1[1], v1[2]);
-  float *v = Mv(matrix, v1, 3);
-  assert(v[0] == 0);
-  assert(v[1] == 3);
-  assert(v[2] == 6);
-  printf(" passed\n");
-  free(v);
 
+  matrix_Mv(matrix, v1, res, 3);
+  assert(res[0] == 0);
+  assert(res[1] == 3);
+  assert(res[2] == 6);
+  printf(" passed\n");
+
+  vec_set(res, NULL, 0, 3);
   v1[0] = 0;
   v1[1] = 1;
   printf("testing (%f, %f, %f):", v1[0], v1[1], v1[2]);
-  v = Mv(matrix, v1, 3);
-  assert(v[0] == 1);
-  assert(v[1] == 4);
-  assert(v[2] == 7);
+  matrix_Mv(matrix, v1, res, 3);
+  assert(res[0] == 1);
+  assert(res[1] == 4);
+  assert(res[2] == 7);
   printf(" passed\n");
-  free(v);
 
+  vec_set(res, NULL, 0, 3);
   v1[0] = 0;
   v1[1] = 0;
   v1[2] = 1;
   printf("testing (%f, %f, %f):", v1[0], v1[1], v1[2]);
-  v = Mv(matrix, v1, 3);
-  assert(v[0] == 2);
-  assert(v[1] == 5);
-  assert(v[2] == 8);
+  matrix_Mv(matrix, v1, res, 3);
+  assert(res[0] == 2);
+  assert(res[1] == 5);
+  assert(res[2] == 8);
   printf(" passed\n");
-  free(v);
 
+  vec_set(res, NULL, 0, 3);
   v1[0] = 1;
   v1[1] = 1;
   v1[2] = 1;
   printf("testing (%f, %f, %f):", v1[0], v1[1], v1[2]);
-  v = Mv(matrix, v1, 3);
-  assert(v[0] == 3);
-  assert(v[1] == 12);
-  assert(v[2] == 21);
+  matrix_Mv(matrix, v1, res, 3);
+  assert(res[0] == 3);
+  assert(res[1] == 12);
+  assert(res[2] == 21);
   printf(" passed\n");
-  free(v);
 
+  vec_set(res, NULL, 0, 3);
   v1[0] = 1;
   v1[1] = 0;
   v1[2] = 0;
   printf("testing (%f, %f, %f):", v1[0], v1[1], v1[2]);
-  v = vM(matrix, v1, 3);
-  assert(v[0] == 0);
-  assert(v[1] == 1);
-  assert(v[2] == 2);
+  matrix_vM(matrix, v1, res, 3);
+  assert(res[0] == 0);
+  assert(res[1] == 1);
+  assert(res[2] == 2);
   printf(" passed\n");
-  free(v);
 
+  vec_set(res, NULL, 0, 3);
   v1[0] = 0;
   v1[1] = 1;
   v1[2] = 0;
   printf("testing (%f, %f, %f):", v1[0], v1[1], v1[2]);
-  v = vM(matrix, v1, 3);
-  assert(v[0] == 3);
-  assert(v[1] == 4);
-  assert(v[2] == 5);
+  matrix_vM(matrix, v1, res, 3);
+  assert(res[0] == 3);
+  assert(res[1] == 4);
+  assert(res[2] == 5);
   printf(" passed\n");
-  free(v);
 
+  vec_set(res, NULL, 0, 3);
   v1[0] = 0;
   v1[1] = 0;
   v1[2] = 1;
   printf("testing (%f, %f, %f):", v1[0], v1[1], v1[2]);
-  v = vM(matrix, v1, 3);
-  assert(v[0] == 6);
-  assert(v[1] == 7);
-  assert(v[2] == 8);
+  matrix_vM(matrix, v1, res, 3);
+  assert(res[0] == 6);
+  assert(res[1] == 7);
+  assert(res[2] == 8);
   printf(" passed\n");
-  free(v);
 
+  vec_set(res, NULL, 0, 3);
   v1[0] = 1;
   v1[1] = 1;
   v1[2] = 1;
   printf("testing (%f, %f, %f):", v1[0], v1[1], v1[2]);
-  v = vM(matrix, v1, 3);
-  assert(v[0] == 9);
-  assert(v[1] == 12);
-  assert(v[2] == 15);
+  matrix_vM(matrix, v1, res, 3);
+  assert(res[0] == 9);
+  assert(res[1] == 12);
+  assert(res[2] == 15);
   printf(" passed\n");
-  free(v);
-  csc_matrix_free(matrix);
+
+  free(res);
+  free(v1);
+  matrix_free(matrix);
 
   printf("Testing sparse matrix\n");
-  matrix = csc_matrix_new(9);
-  csc_matrix_add_column(matrix, 1, 3, "A");
-  csc_matrix_add_column(matrix, 4, 3, "B");
-  csc_matrix_add_column(matrix, 7, 3, NULL);
+  matrix = matrix_new(9);
+  matrix_column_add(matrix, 1, 3, "A");
+  matrix_column_add(matrix, 4, 3, "B");
+  matrix_column_add(matrix, 7, 3, NULL);
   printf("number of columns:");
   assert(matrix->n_columns == 9);
   printf(" passed\n");
   printf("number of values: ");
   assert(matrix->n_values == 9);
   printf(" passed\n");
-  csc_matrix_column_finalize(matrix);
+  matrix_column_finalize(matrix);
 
   for (size_t i = 0; i < 9; i++) {
     printf("row allocated %lu:", i);
     assert(matrix->row_index[i] == SIZE_MAX);
     assert(matrix->v[i] == 0);
-    assert(matrix->v_label[i] == NULL);
     printf(" passed\n");
   };
 
   float val = 1;
   for (size_t col = 1; col < 9; col +=3){
     for (size_t row = 1; row < 9; row+=3){
-      csc_matrix_add_value(matrix, row, col, val, NULL);
+      matrix_value_add(matrix, row, col, val);
       printf("insert (%lu, %lu) = %f:", row, col, val);
       assert(matrix->v[(col - 1) + row / 3] == val);
       printf(" passed\n");
@@ -193,33 +196,35 @@ int main() {
 
   /* testing vectors */
   v1 = vector_new(9, 1);
+  res = vector_new(9, 0);
   printf("testing (1) x9:");
-  v = Mv(matrix, v1, 9);
-  assert(v[0] == 0);
-  assert(v[1] == 73);
-  assert(v[2] == 0);
-  assert(v[3] == 0);
-  assert(v[4] == 146);
-  assert(v[5] == 0);
-  assert(v[6] == 0);
-  assert(v[7] == 292);
-  assert(v[8] == 0);
+  matrix_Mv(matrix, v1, res, 9);
+  assert(res[0] == 0);
+  assert(res[1] == 73);
+  assert(res[2] == 0);
+  assert(res[3] == 0);
+  assert(res[4] == 146);
+  assert(res[5] == 0);
+  assert(res[6] == 0);
+  assert(res[7] == 292);
+  assert(res[8] == 0);
   printf(" passed\n");
-  free(v);
 
-  printf("testing (1)Tx9:\n");
-  v = vM(matrix, v1, 9);
-  assert(v[0] == 0);
-  assert(v[1] == 7);
-  assert(v[2] == 0);
-  assert(v[3] == 0);
-  assert(v[4] == 56);
-  assert(v[5] == 0);
-  assert(v[6] == 0);
-  assert(v[7] == 448);
-  assert(v[8] == 0);
+  vec_set(res, NULL, 0, 9);
+  printf("testing (1)Tx9: ");
+  matrix_vM(matrix, v1, res, 9);
+  assert(res[0] == 0);
+  assert(res[1] == 7);
+  assert(res[2] == 0);
+  assert(res[3] == 0);
+  assert(res[4] == 56);
+  assert(res[5] == 0);
+  assert(res[6] == 0);
+  assert(res[7] == 448);
+  assert(res[8] == 0);
   printf(" passed\n");
-  free(v);
 
-  csc_matrix_free(matrix);
+  matrix_free(matrix);
+  free(res);
+  free(v1);
 }

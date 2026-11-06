@@ -18,9 +18,9 @@ SUBDIR_OBJS := $(objects:%=lib/%)
 k_core: $(objects)
 	$(CC) $(CFLAGS) $(SUBDIR_OBJS) -o $(BUILD)/$@
 
-test_matrix: css_matrix.o test/test_css_matrix.c
+test_matrix: vector.o matrix.o test/test_css_matrix.c
 	mkdir -p build/tests/
-	$(GCC_COMMAND) $^ -o build/tests/test_matrix
+	$(CC) $(CFLAGS) -I$(INCLUDE) lib/vector.o lib/matrix.o test/test_css_matrix.c -o build/tests/test_matrix
 	./build/tests/test_matrix
 
 $(objects): %.o: %.c
