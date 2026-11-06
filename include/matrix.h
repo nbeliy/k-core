@@ -77,8 +77,8 @@ size_t matrix_column_finalize(matrix_t *self);
  * @param column Column in which value must be inserted
  * @param value Value to be inserted
  *
- * Can be called repeatedly on same element, the final value will be the sum
- * of all calls.
+ * Can be called repeatedly on same element, each call will add new
+ * element with same row index.
  */
 void matrix_value_add(matrix_t *self,
     size_t row, size_t column, float value);

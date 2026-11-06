@@ -124,9 +124,6 @@ void matrix_value_add(matrix_t *self,
       placed = true;
       self->v[index] = value;
       self->row_index[index] = row;
-    } else if (self->row_index[index] == row) {
-      placed = true;
-      self->v[index] += value;
     }
   }
   assert(placed && "Coudn't place value, no rows aviable!");
