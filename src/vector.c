@@ -141,6 +141,14 @@ bool vec_any(const float *v, const float *mask, size_t size){
   return false;
 }
 
+bool vec_eq(const vector_t *v1, const vector_t *v2, const vector_t *mask,
+    size_t size){
+  for (size_t i = 0; i < size; i++) {
+    if ((!mask || mask[i]) && (v1[i] != v2[i]))
+      return false;
+  }
+  return true;
+}
 
 int elem_cmp(const void* a, const void* b) {
   elem_indexed_t arg1 = *(const elem_indexed_t*)a;

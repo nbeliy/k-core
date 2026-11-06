@@ -160,20 +160,23 @@ size_t vec_nnz(const float *v, const float *mask, size_t size);
 bool vec_any(const float *v, const float *mask, size_t size);
 
 /**
+ * @brief Compares two vectors element-wise considering mask
+ * @param v1 Vector 1
+ * @param v1 Vector 1
+ * @param mask Mask, if NULL, global count returned
+ * @param size Size of vectors and mask
+ * @return true if vectors are same
+ */
+bool vec_eq(const vector_t *v1, const vector_t *v2, const vector_t *mask,
+    size_t size);
+
+/**
  * @brief Indexed element of vector, needed for permutations
  */
 typedef struct {
   size_t index; /**< Index of element */
   float value; /**< Value of element */
 } elem_indexed_t;
-
-/**
- * @brief Compares values of two elements of vector
- * @param a First element
- * @param b Second element
- * @return 0, if values are equal, -1 if a < b, +1 if a > b
- */
-int elem_cmp(const void* a, const void* b);
 
 /**
  * @brief Sort vector in ascending order
