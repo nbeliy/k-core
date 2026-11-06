@@ -23,6 +23,11 @@ test_matrix: vector.o matrix.o test/test_css_matrix.c
 	$(CC) $(CFLAGS) -I$(INCLUDE) lib/vector.o lib/matrix.o test/test_css_matrix.c -o build/tests/test_matrix
 	./build/tests/test_matrix
 
+test_vector: vector.o test/test_vector.c
+	mkdir -p build/tests/
+	$(CC) $(CFLAGS) -I$(INCLUDE) lib/vector.o test/test_vector.c -o build/tests/test_vector
+	./build/tests/test_vector
+
 $(objects): %.o: %.c
 	$(CC) -c $(CFLAGS) $< -o $(LIB)/$@ $(INCLUDES)
 
