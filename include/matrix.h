@@ -83,7 +83,6 @@ size_t matrix_column_finalize(matrix_t *self);
 void matrix_value_add(matrix_t *self,
     size_t row, size_t column, float value);
 
-
 /**
  * @brief Applyes matrix on vector res = res + M*v.
  * @param M Matrix
@@ -107,5 +106,15 @@ void matrix_Mv(const matrix_t *M, const float *v, float *res, size_t size);
  * min(#rows, size), all values beyound are considered 0.
  */
 void matrix_vM(const matrix_t *M, const float *v, float *res, size_t size);
+
+/** @brief Condences matrix combaining duplicated entries based on selected
+ * algorythm, matrix is modified in place
+ * @param M Matrix
+ * @param comb How to combine duplicated values
+ *
+ * Based on comb, either just counts entries, sum them, take mean, max,
+ * min or max/min of abs value of entry
+ */
+void matrix_condense(matrix_t *M, float start_v, float (*comb)(float, float));
 
 #endif // CSS_MATRIX_H

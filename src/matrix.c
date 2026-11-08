@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 /*#include <float.h>  */
-#include <math.h>  /* depricated sice C23 */
+//#include <math.h>  /* depricated sice C23 */
 #include <string.h>
 #include <stdbool.h>
 #include <assert.h>
@@ -30,7 +30,7 @@ matrix_t *matrix_new(size_t n_columns) {
   matrix->n_values = 0;
 
 
-  matrix->col_label = (char**)calloc(n_elem, sizeof(char*));
+  matrix->col_label = (char**)calloc(n_elem - 1, sizeof(char*));
   matrix->v = NULL;
 
   matrix->col_pointer = (size_t*)calloc(n_elem, sizeof(size_t));
@@ -38,6 +38,35 @@ matrix_t *matrix_new(size_t n_columns) {
 
   return matrix;
 }
+
+matrix_t *matrix_copy(const matrix_t *self){
+  matrix_t *matrix = (matrix_t*)malloc(sizeof(matrix_t));
+  matrix->n_columns = self->n_columns;
+  matrix->n_values = self->n_values;
+
+  size_t size = matrix->n_values * sizeof(float);
+  matrix->v = (float*)malloc(size);
+  memcpy(matrix->v, self->v, size);
+
+  size = matrix->n_values * sizeof(size_t);
+  matrix->row_index = (size_t*)malloc(size);
+  memcpy(matrix->row_index, self->row_index, size);
+
+  size = (matrix->n_columns + 1) * sizeof(size_t);
+  matrix->col_pointer = (size_t*)malloc(size);
+  memcpy(matrix->col_pointer, self->row_index, size);
+
+  matrix->col_label = (char**)calloc(matrix->n_columns, sizeof(char*));
+  for (size_t i = 0; i < matrix->n_columns; i++) {
+    if (self->col_label[i]) {
+      size = (strlen(self->col_label[i]) + 1) * sizeof(char);
+      matrix->col_label[i] = (char*)malloc(size);
+      memcpy(matrix->col_label, self->col_label, size);
+    }
+  }
+  return matrix;
+}
+
 
 void matrix_free(matrix_t *self){
   size_t i;
@@ -48,7 +77,7 @@ void matrix_free(matrix_t *self){
   printf("Freing matrix at %p\n", self);
 
   if (self->col_label) {
-    for (i = 0; i < (self->n_columns + 1); i++)
+    for (i = 0; i < self->n_columns; i++)
       free(self->col_label[i]);
     free(self->col_label);
   }
@@ -156,4 +185,75 @@ void matrix_vM(const matrix_t *M, const float *v, float *res, size_t size) {
       }
     }
   }
+}
+
+void matrix_condense(matrix_t *M, float start_v, float (*comb)(float, float)) {
+  size_t *row_tmp = NULL, *count_tmp = NULL;
+  float *v_tmp = NULL;
+  size_t new_start = 0;
+
+  for (size_t col = 0; col < M->n_columns; col++) {
+    size_t start = M->col_pointer[col];
+    size_t end = M->col_pointer[col + 1];
+    size_t orig_size = end - start;
+    size_t new_size = 0;
+    M->col_pointer[col] = new_start;
+
+    if (orig_size == 0) continue;
+
+    row_tmp = realloc(row_tmp, orig_size * sizeof(size_t));
+    count_tmp = realloc(count_tmp, orig_size * sizeof(size_t));
+    v_tmp = realloc(v_tmp, orig_size * sizeof(float));
+
+    assert(row_tmp && count_tmp && v_tmp && "Can't allocate memory "
+        "for temporary arrays!");
+
+    /* Resetting counts */
+    for (size_t i = 0; i < orig_size; i ++) {
+      count_tmp[i] = 0;
+      v_tmp[i] = start_v;
+    }
+
+    for (size_t row = start;
+        (row < end) && (M->row_index[row] != SIZE_MAX);
+        row++) {
+      for (size_t i = 0; i < orig_size; i++) {
+        if (count_tmp[i] == 0) {
+          /* New entry */
+          count_tmp[i] = 1;
+          row_tmp[i] = M->row_index[row];
+          if (comb == NULL)
+            v_tmp[i] ++;
+          else
+            v_tmp[i] = (*comb)(v_tmp[i], M->v[row]);
+          new_size++;
+          break;
+        }
+        if (row_tmp[i] == M->row_index[row]) {
+          /* Existing entry */
+          count_tmp[i]++;
+          if (comb == NULL)
+            v_tmp[i] ++;
+          else
+            v_tmp[i] = (*comb)(v_tmp[i], M->v[row]);
+          break;
+        }
+      }
+    } /* End of row iteration */
+    assert((new_size <= orig_size) && "Condensed column bigger than original!");
+    memcpy(M->v + new_start, v_tmp, new_size * sizeof(float));
+    memcpy(M->row_index + new_start, row_tmp, new_size * sizeof(size_t));
+    new_start += new_size;
+  } /* End of column iteration */
+
+  free(row_tmp);
+  free(count_tmp);
+  free(v_tmp);
+
+  /* Setting last element in col_pointer and shrinking arrays */
+  M->col_pointer[M->n_columns] = new_start;
+  M->n_values = new_start;
+  M->row_index = realloc(M->row_index, new_start * sizeof(size_t));
+  M->v = realloc(M->v, new_start * sizeof(float));
+  assert(M->row_index && M->v && "Failed to shrink matrix values arrays!");
 }
