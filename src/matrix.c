@@ -1,12 +1,11 @@
 /** @brief @file css_matrix.c */
 #include <stdlib.h>
 #include <stdint.h>
-/*#include <float.h>  */
-//#include <math.h>  /* depricated sice C23 */
 #include <string.h>
 #include <stdbool.h>
 #include <assert.h>
 #include <stdio.h>
+#include <stdbool.h>
 
 #include "matrix.h"
 #include "vector.h"
@@ -54,14 +53,14 @@ matrix_t *matrix_copy(const matrix_t *self){
 
   size = (matrix->n_columns + 1) * sizeof(size_t);
   matrix->col_pointer = (size_t*)malloc(size);
-  memcpy(matrix->col_pointer, self->row_index, size);
+  memcpy(matrix->col_pointer, self->col_pointer, size);
 
   matrix->col_label = (char**)calloc(matrix->n_columns, sizeof(char*));
   for (size_t i = 0; i < matrix->n_columns; i++) {
     if (self->col_label[i]) {
       size = (strlen(self->col_label[i]) + 1) * sizeof(char);
       matrix->col_label[i] = (char*)malloc(size);
-      memcpy(matrix->col_label, self->col_label, size);
+      memcpy(matrix->col_label[i], self->col_label[i], size);
     }
   }
   return matrix;
@@ -187,7 +186,8 @@ void matrix_vM(const matrix_t *M, const float *v, float *res, size_t size) {
   }
 }
 
-void matrix_condense(matrix_t *M, float start_v, float (*comb)(float, float)) {
+void matrix_condense(matrix_t *M, float start_v,
+    float (*comb)(float, float), bool average) {
   size_t *row_tmp = NULL, *count_tmp = NULL;
   float *v_tmp = NULL;
   size_t new_start = 0;
@@ -241,6 +241,10 @@ void matrix_condense(matrix_t *M, float start_v, float (*comb)(float, float)) {
       }
     } /* End of row iteration */
     assert((new_size <= orig_size) && "Condensed column bigger than original!");
+    if (average) {
+      for (size_t i = 0; i < new_size && count_tmp > 0; i++)
+        v_tmp[i] /= count_tmp[i];
+    }
     memcpy(M->v + new_start, v_tmp, new_size * sizeof(float));
     memcpy(M->row_index + new_start, row_tmp, new_size * sizeof(size_t));
     new_start += new_size;

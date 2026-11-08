@@ -2,6 +2,7 @@
 #define CSS_MATRIX_H
 
 #include <stdlib.h>
+#include <stdbool.h>
 
 /**
  * Defines compressed sparce column (CSC) matrix
@@ -111,10 +112,9 @@ void matrix_vM(const matrix_t *M, const float *v, float *res, size_t size);
  * algorythm, matrix is modified in place
  * @param M Matrix
  * @param comb How to combine duplicated values
- *
- * Based on comb, either just counts entries, sum them, take mean, max,
- * min or max/min of abs value of entry
+ * @param average If true, combined value will be divided by number
+ * of duplicated entries
  */
-void matrix_condense(matrix_t *M, float start_v, float (*comb)(float, float));
+void matrix_condense(matrix_t *M, float start_v, float (*comb)(float, float), bool average);
 
 #endif // CSS_MATRIX_H
