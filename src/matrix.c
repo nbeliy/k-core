@@ -242,7 +242,7 @@ void matrix_condense(matrix_t *M, float start_v,
     } /* End of row iteration */
     assert((new_size <= orig_size) && "Condensed column bigger than original!");
     if (average) {
-      for (size_t i = 0; i < new_size && count_tmp > 0; i++)
+      for (size_t i = 0; i < new_size && count_tmp[i] > 0; i++)
         v_tmp[i] /= count_tmp[i];
     }
     memcpy(M->v + new_start, v_tmp, new_size * sizeof(float));
