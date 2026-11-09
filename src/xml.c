@@ -266,7 +266,7 @@ xml_position_t xml_find_element(FILE* fp, yxml_t *x,
   return position;
 }
 
-/* Attrinutes extracting */
+/* Attributes extracting */
 
 /** @internal
  * Extract provided attributes values.
@@ -372,4 +372,42 @@ char *xml_get_attribute(FILE *fp, yxml_t *x) {
     }
   }
   return attr;
+}
+
+/** @internal
+ * Get value of element, assuming each element contains either text or node,
+ * but not both. Stops at YXML_ELEMEND. Raises error if YXML_ELEMSTART is encountere
+ */
+char *xml_get_value(FILE *fp, yxml_t *x) {
+  char *res = (char*)malloc(STRLEN * sizeof(char));
+  size_t size = 0;
+  size_t data_len;
+  char ch;
+  yxml_ret_t r;
+
+  do {
+    ch = fgetc(fp);
+    r = yxml_parse(x, ch);
+
+    if (r < 0)
+      xml_error(fp, x, r);
+
+    switch (r) {
+      case YXML_CONTENT:
+        data_len = strlen(x->data);
+        assert(size + data_len < STRLEN && "Content buffer overflow!");
+        memcpy(res + size, x->data, data_len * sizeof(char));
+        size += data_len;
+        break;
+      case YXML_ELEMSTART:
+        xml_error(fp, x, r);
+        break;
+      default:
+        break;
+    }
+  } while (r != YXML_ELEMEND);
+  res[size] = '\0';
+
+  res = realloc(res, (size + 1) * sizeof(char));
+  return res;
 }

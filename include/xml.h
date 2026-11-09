@@ -123,4 +123,12 @@ char *xml_get_attribute(FILE *fp, yxml_t *x);
  */
 char *xml_get_attribute_val(FILE* fp, yxml_t *x);
 
+/** @brief Extract element value, assuming element don not contain any nodes,
+ * stops at YXML_ELEMEND.
+ *  @param fp Pointer to opened file
+ *  @param x Buffer of parsed xml structure
+ *  @return Pointer to newly allocated chararray containing value
+ */
+char *xml_get_value(FILE *fp, yxml_t *x);
+
 #endif /* XML_H */
