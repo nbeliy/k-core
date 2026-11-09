@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#include <math.h>
 
 #include "xml.h"
 #include "graphml.h"
@@ -69,7 +70,7 @@ void graphml_init(unsigned long strlen, unsigned long levels) {
 
 }
 
-matrix_t *load_graph(const char *fname, const char *gname) {
+matrix_t *load_graph(const char *fname, const char *gname, const char *weights) {
   if (BUFSIZE == 0) {
     fprintf(stderr, "graphml hasn't been initialised!\n");
     exit(10);
@@ -86,6 +87,7 @@ matrix_t *load_graph(const char *fname, const char *gname) {
   char *values[MAXATTR] = {NULL}; /* Will hold attributes values */
   char buffer[STRLEN];
   long lvl; /* Level counter for XML navigation */
+  float default_weight = 1.;
 
   /* Matrix releted variables */
   matrix_t *matrix = NULL;
@@ -119,6 +121,48 @@ matrix_t *load_graph(const char *fname, const char *gname) {
   } else {
     fprintf(stderr, "No 'graphml' structure found in file!\n");
     goto error;
+  }
+
+  if (weights) {
+    xml_position_t key = xml_find_element(fp, x, "key", "id", weights, 0, 0);
+    if (key.pos < 0) {
+      fprintf(stderr, "Requested key '%s' not found in file!\n",
+          weights);
+      goto error;
+    }
+    strncpy(attributes[0], "id", STRLEN);
+    strncpy(attributes[1], "for", STRLEN);
+    strncpy(attributes[2], "attr.name", STRLEN);
+    strncpy(attributes[3], "attr.type", STRLEN);
+    values[0] = NULL;
+    values[1] = NULL;
+    values[2] = NULL;
+    values[3] = NULL;
+    xml_extract_attributes(fp, x, attributes, values, 4);
+    printf("Found key %s (%s) for %s of type %s\n",
+        values[0], values[2], values[1], values[3]);
+    assert(values[1] && strcmp(values[1], "edge") == 0 &&
+        "Only keys for edges are supported!");
+    assert(values[3] && strcmp(values[3], "string") &&
+        "Keys of type string are not supported!");
+    if (strcmp(values[3], "float"))
+      printf("Key values will be converted from %s to float\n",
+          values[3]);
+    /* Getting default */
+    key = xml_find_element(fp, x, "default", NULL, NULL, 0, 0);
+    if (key.pos < 0) {
+      default_weight = NAN;
+    }
+    else {
+      //YXML_CONTENT
+      char *val = xml_get_value(fp, x);
+      int res = sscanf(val, "%f", &default_weight);
+      assert(res && "Can't parse default value for key!");
+      printf("Default value for key is set to %f\n", default_weight);
+      free(val);
+      xml_skip_to_end(fp, x);
+    }
+    free_attributes(values, 4);
   }
 
   /* Looking for the graph */
@@ -251,12 +295,14 @@ matrix_t *load_graph(const char *fname, const char *gname) {
         fprintf(stderr, "Target node '%s' is not defined!\n", values[2]);
         goto error;
     }
-    matrix_column_add(matrix, v_source->index, 1, v_source->label);
+    lvl += xml_skip_to_end(fp, x);
+    matrix_column_add(matrix, v_source->index,
+                      1, v_source->label);
     if (!oriented) {
-      matrix_column_add(matrix, v_target->index, 1, v_target->label);
+      matrix_column_add(matrix, v_target->index,
+                        1, v_target->label);
     }
 
-    lvl += xml_skip_to_end(fp, x);
     free_attributes(values, 4);
   }
   matrix_column_finalize(matrix);
@@ -311,9 +357,9 @@ matrix_t *load_graph(const char *fname, const char *gname) {
     }
     size_t row = v_target->index;
     size_t col = v_source->index;
-    matrix_value_add(matrix, row, col, 1);
+    matrix_value_add(matrix, row, col, default_weight);
     if (!oriented) {
-      matrix_value_add(matrix, col, row, 1);
+      matrix_value_add(matrix, col, row, default_weight);
     }
 
     lvl += xml_skip_to_end(fp, x);

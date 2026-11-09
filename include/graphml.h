@@ -21,14 +21,16 @@ void graphml_init(unsigned long strlen /**< Expected lenght of elements in bytes
  * @brief Loads graphml file and generate corresponding matrix.
  * @param fname Path to file to load (must exist).
  * @param gname Graph name to load, in NULL, then first found graph is loaded.
+ * @param attr Name of attribute to interpret as edge weights, if NULL, all weights will be set to 1. String weights are not supported, other types will be converted to float.
  *
  * Supports nested, oriented and non oriented simple and multi-graphs.
  * Will load nodes names and egdes sources and targets;
- * edges id and any other data (weights, colors etc.) associated
- * to nodes and edges are ignored.
- * Elements of generated matrix are the counts of oriented edges between any given nodes. For unoriented graph, matrix will be symmetrical.
+ * edges id are ignored, any attributed associated to nodes are also ignored.
+ * If input graph is multigraph, matrix will contain duplicated entries, wich
+ * will not render mathematical operations on matrix invalid.
+ * Run matrix_condense() to make each element unique.
  */
-matrix_t *load_graph(const char *fname, const char *gname);
+matrix_t *load_graph(const char *fname, const char *gname, const char *attr);
 
 #endif //GRAPHHML_H
 
