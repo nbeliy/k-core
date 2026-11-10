@@ -1,30 +1,91 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <assert.h>
+#include <argp.h>
 
 #include "matrix.h"
 #include "vector.h"
 #include "algo.h"
 #include "graphml.h"
 
+const char *argp_program_version = "v0.1.0";
+static char doc[] = "Performs k-shell decomposition of a graph from PATH\v"
+  "File at PATH must be of graphml format (http://graphml.graphdrawing.org/). "
+  "The graph is assummed to be undirected, in case of directed graph, "
+  "calculations are based on in-degrees.";
+static char args_doc[] = "PATH";
+
+static struct argp_option options[] = {
+  {"graph",  'g', "ID", 0, "Load graph ID, instead of first found one", 0},
+  {"output",   'o', "FILE", 0,
+   "Write decomposition to FILE", 0 },
+  { 0 }
+};
+
+struct arguments {
+  char *path;
+  char *graph_id;
+  char *output;
+};
+
+/* Parse a single option. */
+static error_t parse_opt (int key, char *arg, struct argp_state *state) {
+  /* Get the input argument from argp_parse, which we
+     know is a pointer to our arguments structure. */
+  struct arguments *arguments = state->input;
+
+  switch (key) {
+    case 'g':
+      arguments->graph_id = arg;
+      break;
+
+    case 'o':
+      arguments->output = arg;
+      break;
+
+    case ARGP_KEY_ARG:
+      if (state->arg_num >= 1)
+        /* Too many arguments. */
+        argp_usage (state);
+      arguments->path = arg;
+      break;
+
+    case ARGP_KEY_END:
+      if (state->arg_num < 1)
+        argp_usage (state);
+      break;
+
+    default:
+      return ARGP_ERR_UNKNOWN;
+    }
+  return 0;
+}
+
+static struct argp argp = {options, parse_opt, args_doc, doc,
+                           NULL, NULL, NULL};
+
 
 int main(int argc, char *argv[]) {
-  matrix_t* matrix;
 
+  struct arguments arguments;
+  arguments.path = NULL;
+  arguments.graph_id = NULL;
+  arguments.output = NULL;
+
+  argp_parse (&argp, argc, argv, 0, 0, &arguments);
+
+  matrix_t* matrix;
   graphml_init(25 * 8, 20);
 
-  assert(argc >= 2);
-  if (argc >=3)
-    matrix = load_graph(argv[1], argv[2]);
-  else
-    matrix = load_graph(argv[1], NULL);
+  matrix = load_graph(arguments.path, arguments.graph_id, NULL);
 
   if (matrix == NULL) {
     fprintf(stderr, "Failed to load graph!\n");
     exit(10);
   }
 
-  printf("Decomposition into k-cores\n");
+  printf("\nDecomposition into k-cores\n");
+  matrix_condense(matrix, 0, NULL, false);
   float *k_deg = algo_k_core(matrix);
   elem_indexed_t * k_sorted = vec_sort(k_deg, matrix->n_columns);
   free(k_deg);

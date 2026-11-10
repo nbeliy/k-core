@@ -111,7 +111,8 @@ void matrix_vM(const matrix_t *M, const float *v, float *res, size_t size);
 /** @brief Condences matrix combaining duplicated entries based on selected
  * algorythm, matrix is modified in place
  * @param M Matrix
- * @param comb How to combine duplicated values
+ * @param start_v Starting value before any combination
+ * @param comb How to combine duplicated values, if NULL, will just count values
  * @param average If true, combined value will be divided by number
  * of duplicated entries
  */
