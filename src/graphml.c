@@ -357,12 +357,31 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     }
     size_t row = v_target->index;
     size_t col = v_source->index;
-    matrix_value_add(matrix, row, col, default_weight);
-    if (!oriented) {
-      matrix_value_add(matrix, col, row, default_weight);
+
+    float w = default_weight;
+    /* Getting edge weight */
+    if (weights) {
+      xml_position_t data = xml_find_element(fp, x, "data", "key", weights, 0, 0);
+      if (data.pos >= 0) {
+        char *val = xml_get_value(fp, x);
+        int res = sscanf(val, "%f", &w);
+        assert(res && "Can't parse value for data!");
+        lvl += xml_skip_to_end(fp, x);
+        printf("\t\tWeight: %f\n", w);
+      }
+      else {
+        lvl += data.level;
+      }
+    } else {
+      lvl += xml_skip_to_end(fp, x);
     }
 
-    lvl += xml_skip_to_end(fp, x);
+    assert(!isnan(w) && "Weight is not defined!");
+    matrix_value_add(matrix, row, col, w);
+    if (!oriented) {
+      matrix_value_add(matrix, col, row, w);
+    }
+
     free_attributes(values, 4);
   }
 
