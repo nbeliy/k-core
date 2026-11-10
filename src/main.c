@@ -84,7 +84,7 @@ int main(int argc, char *argv[]) {
     exit(10);
   }
 
-  printf("\nDecomposition into k-cores\n");
+  printf("\nDecomposition into k-shells\n");
   matrix_condense(matrix, 0, NULL, false);
   float *k_deg = algo_k_core(matrix);
   elem_indexed_t * k_sorted = vec_sort(k_deg, matrix->n_columns);
