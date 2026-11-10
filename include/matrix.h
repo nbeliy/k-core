@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-/**
- * Defines compressed sparce column (CSC) matrix
+/** @file
+ * @brief Defines compressed sparce column (CSC) matrix and some operations on it
  */
 
 /**
@@ -92,7 +92,7 @@ void matrix_value_add(matrix_t *self,
  * @param size size of vectors
  *
  * For optimisation reasons, function add Mv to res. Operation is carried on
- * min(#cols, size), all values beyound are considered 0.
+ * min(nb. of cols, size), all values beyound are considered 0.
  */
 void matrix_Mv(const matrix_t *M, const float *v, float *res, size_t size);
 
@@ -104,7 +104,7 @@ void matrix_Mv(const matrix_t *M, const float *v, float *res, size_t size);
  * @param size size of vector
  *
  * For optimisation reasons, function add Mv to res. Operation is carried on
- * min(#rows, size), all values beyound are considered 0.
+ * min(Nb. rows, size), all values beyound are considered 0.
  */
 void matrix_vM(const matrix_t *M, const float *v, float *res, size_t size);
 

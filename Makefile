@@ -18,6 +18,7 @@ SUBDIR_OBJS := $(objects:%=lib/%)
 k_core: $(objects)
 	$(CC) $(CFLAGS) $(SUBDIR_OBJS) -o $(BUILD)/$@
 
+
 test_matrix: vector.o matrix.o test/test_css_matrix.c
 	mkdir -p build/tests/
 	$(CC) $(CFLAGS) -I$(INCLUDE) lib/vector.o lib/matrix.o test/test_css_matrix.c -o build/tests/test_matrix
@@ -31,11 +32,9 @@ test_vector: vector.o test/test_vector.c
 $(objects): %.o: %.c
 	$(CC) -c $(CFLAGS) $< -o $(LIB)/$@ $(INCLUDES)
 
+doc:
+	doxygen Doxyfile
+
 clean:
 	rm -rf lib/*
 	rm -rf build/*
-
-show:
-	@echo OBJS $(OBJS)
-	@echo SUBDIR_OBJS $(SUBDIR_OBJS)
-	@echo SUBDIR_SRC $(SUBDIR_SRC)

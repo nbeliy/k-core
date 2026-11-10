@@ -44,8 +44,8 @@ long xml_jump(FILE* fp, yxml_t *x, const xml_position_t pos);
 void xml_report_error(yxml_t *x, yxml_ret_t r);
 
 /** @brief Prints out to stdout the next size characters from streams and current position in the stream
+ *  @param fp Pointer to opened file
  *  @param x Buffer of parsed xml structure
- *  @param r Return code of last read character
  *  @param size Number of characters to print
  */
 void xml_report_str(FILE *fp, yxml_t *x, unsigned int size);
@@ -78,7 +78,7 @@ yxml_ret_t xml_close(FILE *fp, yxml_t *x, bool check);
 /** @brief Advances in file until current element is closed
  *  @param fp Pointer to opened file
  *  @param x Buffer of parsed xml structure
- *  @param[out] Change in level: -1 unless cursor was at top level already then 0
+ *  @return Change in level, -1 unless cursor was at top level already then 0
  */
 long xml_skip_to_end(FILE *fp, yxml_t *x);
 

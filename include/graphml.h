@@ -14,8 +14,7 @@
  *
  * In case of buffer overflow is encountered, increase levels, if long nodes names are expected, increase strlen
  */
-void graphml_init(unsigned long strlen /**< Expected lenght of elements in bytes */,
-    unsigned long levels);
+void graphml_init(unsigned long strlen, unsigned long levels);
 
 /**
  * @brief Loads graphml file and generate corresponding matrix.

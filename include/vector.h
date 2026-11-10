@@ -49,6 +49,7 @@ void vec_sub(float *self, const float *oth, const float *mask, size_t size);
 /**
  * @brief Scale vector by a scalar
  * @param self Vactor to be modified
+ * @param scale Scalar to multiply by
  * @param mask Mask, if NULL, operation is perfomed on all values
  * @param size Size of vector
  */
@@ -86,8 +87,8 @@ void vec_set(float *v, const float *mask, float value, size_t size);
  * @brief Creates a new mask selecting elements equal to value
  * @param v Vector to mask
  * @param value Value to create mask
+ * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
- * @return Resulting mask
  */
 void vec_mask_eq(const float *v, float value, float *mask, size_t size);
 
@@ -95,8 +96,8 @@ void vec_mask_eq(const float *v, float value, float *mask, size_t size);
  * @brief Creates a new mask selecting elements greater or equal to value
  * @param v Vector to mask
  * @param value Value to create mask
+ * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
- * @return Resulting mask
  */
 void vec_mask_ge(const float *v, float value, float *mask, size_t size);
 
@@ -104,8 +105,8 @@ void vec_mask_ge(const float *v, float value, float *mask, size_t size);
  * @brief Creates a new mask selecting elements less or equal to value
  * @param v Vector to mask
  * @param value Value to create mask
+ * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
- * @return Resulting mask
  */
 void vec_mask_le(const float *v, float value, float *mask, size_t size);
 
@@ -113,8 +114,8 @@ void vec_mask_le(const float *v, float value, float *mask, size_t size);
  * @brief Creates a new mask selecting elements greater to value
  * @param v Vector to mask
  * @param value Value to create mask
+ * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
- * @return Resulting mask
  */
 void vec_mask_gt(const float *v, float value, float *mask, size_t size);
 
@@ -122,8 +123,8 @@ void vec_mask_gt(const float *v, float value, float *mask, size_t size);
  * @brief Creates a new mask selecting elements less to value
  * @param v Vector to mask
  * @param value Value to create mask
+ * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
- * @return Resulting mask
  */
 void vec_mask_lt(const float *v, float value, float *mask, size_t size);
 
@@ -148,6 +149,7 @@ float vec_max(const float *v, const float *mask, size_t size);
  * @param v Vector
  * @param mask Mask, if NULL, global count returned
  * @param size Size of vector and mask
+ * @return Number of non-0 elements
  */
 size_t vec_nnz(const float *v, const float *mask, size_t size);
 
@@ -156,13 +158,14 @@ size_t vec_nnz(const float *v, const float *mask, size_t size);
  * @param v Vector
  * @param mask Mask, if NULL, global count returned
  * @param size Size of vector and mask
+ * @return True if at least one element is non-0
  */
 bool vec_any(const float *v, const float *mask, size_t size);
 
 /**
  * @brief Compares two vectors element-wise considering mask
  * @param v1 Vector 1
- * @param v1 Vector 1
+ * @param v2 Vector 2
  * @param mask Mask, if NULL, global count returned
  * @param size Size of vectors and mask
  * @return true if vectors are same
