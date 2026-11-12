@@ -111,7 +111,7 @@ int main(int argc, char *argv[]) {
     int value = k_sorted[i].value;
     if (value != core) {
       core = value;
-      printf("\nCore %d:\n\t", core);
+      printf("\nShell %d:\n\t", core);
     }
     printf("'%s', ", matrix->col_label[index]);
 

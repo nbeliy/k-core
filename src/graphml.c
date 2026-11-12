@@ -95,6 +95,8 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
   struct hashmap *map = hashmap_new(
       sizeof(Node), 0, 0, 0,
       node_hash, node_compare, NULL, NULL);
+  const Node *v_source = NULL;
+  const Node *v_target = NULL;
 
   for (size_t i = 0; i < MAXATTR; i++) {
     attributes[i] = (char*)calloc(STRLEN, sizeof(char));
@@ -244,6 +246,11 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
   }
 
   matrix = matrix_new(v_count);
+  /* Storing nodes labels */
+  size_t i = 0;
+  while (hashmap_iter(map, &i, (void **)&v_source)) {
+    matrix_column_add(matrix, v_source->index, 0, v_source->label);
+  }
 
   /* Pass 2: counting edges */
   printf("Second pass: counting edges...\n");
@@ -285,8 +292,8 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     /* Looking for the source and target nodes */
     Node n_source = {values[1], 0};
     Node n_target = {values[2], 0};
-    const Node *v_source = hashmap_get(map, &n_source);
-    const Node *v_target = hashmap_get(map, &n_target);
+    v_source = hashmap_get(map, &n_source);
+    v_target = hashmap_get(map, &n_target);
     if (v_source == NULL) {
         fprintf(stderr, "Source node '%s' is not defined!\n", values[1]);
         goto error;
@@ -345,8 +352,8 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     /* Looking for the source and target nodes */
     Node n_source = {values[1], 0};
     Node n_target = {values[2], 0};
-    const Node *v_source = hashmap_get(map, &n_source);
-    const Node *v_target = hashmap_get(map, &n_target);
+    v_source = hashmap_get(map, &n_source);
+    v_target = hashmap_get(map, &n_target);
     if (v_source == NULL) {
       fprintf(stderr, "Source node '%s' is not defined!", values[1]);
       goto error;
