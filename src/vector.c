@@ -72,49 +72,67 @@ void vec_set(float *v, const float *mask, float value, size_t size){
   }
 }
 
-void vec_mask_eq(const float *v, float value, float *mask, size_t size){
+size_t vec_mask_eq(const float *v, float value, float *mask, size_t size){
+  size_t count = 0;
   for (size_t i = 0; i < size; i++) {
-    if (v[i] == value)
+    if (v[i] == value){
       mask[i] = 1;
+      count ++;
+    }
     else
       mask[i] = 0;
   }
+  return count;
 }
 
-void vec_mask_ge(const float *v, float value, float *mask, size_t size){
+size_t vec_mask_ge(const float *v, float value, float *mask, size_t size){
+  size_t count = 0;
   for (size_t i = 0; i < size; i++) {
-    if (v[i] >= value)
+    if (v[i] >= value){
       mask[i] = 1;
+      count ++;
+    }
     else
       mask[i] = 0;
   }
+  return count;
 }
 
-void vec_mask_le(const float *v, float value, float *mask, size_t size){
+size_t vec_mask_le(const float *v, float value, float *mask, size_t size){
+  size_t count = 0;
   for (size_t i = 0; i < size; i++) {
     if (v[i] <= value)
       mask[i] = 1;
     else
       mask[i] = 0;
   }
+  return count;
 }
 
-void vec_mask_gt(const float *v, float value, float *mask, size_t size){
+size_t vec_mask_gt(const float *v, float value, float *mask, size_t size){
+  size_t count = 0;
   for (size_t i = 0; i < size; i++) {
-    if (v[i] > value)
+    if (v[i] > value) {
       mask[i] = 1;
+      count ++;
+    }
     else
       mask[i] = 0;
   }
+  return count;
 }
 
-void vec_mask_lt(const float *v, float value, float *mask, size_t size){
+size_t vec_mask_lt(const float *v, float value, float *mask, size_t size){
+  size_t count = 0;
   for (size_t i = 0; i < size; i++) {
-    if (v[i] < value)
+    if (v[i] < value) {
       mask[i] = 1;
+      count ++;
+    }
     else
       mask[i] = 0;
   }
+  return count;
 }
 
 float vec_min(const float *v, const float *mask, size_t size){

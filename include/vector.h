@@ -89,8 +89,9 @@ void vec_set(float *v, const float *mask, float value, size_t size);
  * @param value Value to create mask
  * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
+ * @return Number of elements matching criteria
  */
-void vec_mask_eq(const float *v, float value, float *mask, size_t size);
+size_t vec_mask_eq(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Creates a new mask selecting elements greater or equal to value
@@ -98,8 +99,9 @@ void vec_mask_eq(const float *v, float value, float *mask, size_t size);
  * @param value Value to create mask
  * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
+ * @return Number of elements matching criteria
  */
-void vec_mask_ge(const float *v, float value, float *mask, size_t size);
+size_t vec_mask_ge(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Creates a new mask selecting elements less or equal to value
@@ -107,8 +109,9 @@ void vec_mask_ge(const float *v, float value, float *mask, size_t size);
  * @param value Value to create mask
  * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
+ * @return Number of elements matching criteria
  */
-void vec_mask_le(const float *v, float value, float *mask, size_t size);
+size_t vec_mask_le(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Creates a new mask selecting elements greater to value
@@ -116,8 +119,9 @@ void vec_mask_le(const float *v, float value, float *mask, size_t size);
  * @param value Value to create mask
  * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
+ * @return Number of elements matching criteria
  */
-void vec_mask_gt(const float *v, float value, float *mask, size_t size);
+size_t vec_mask_gt(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Creates a new mask selecting elements less to value
@@ -125,8 +129,9 @@ void vec_mask_gt(const float *v, float value, float *mask, size_t size);
  * @param value Value to create mask
  * @param mask Vector where mask will be placed
  * @param size Size of vector and mask
+ * @return Number of elements matching criteria
  */
-void vec_mask_lt(const float *v, float value, float *mask, size_t size);
+size_t vec_mask_lt(const float *v, float value, float *mask, size_t size);
 
 /**
  * @brief Returns minimum value of vector, considering mask
