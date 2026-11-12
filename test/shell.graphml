@@ -24,6 +24,7 @@
     <node id="n9:2"/>
     <node id="n10:2"/>
     <edge source="n9:2" target="n10:2"/>
+    <edge source="n9:2" target="n10:2"/>
     <!-- Cluster 2 of 2-shell -->
     <node id="n11:2"/>
     <node id="n12:2"/>
@@ -70,6 +71,8 @@
     <edge source="n7:1" target="n11:2"/>
     <edge source="n8:1" target="n10:2"/>
     <edge source="n10:2" target="n13:3"/>
+    <edge source="n11:2" target="n13:3"/>
+    <edge source="n12:2" target="n14:3"/>
     <edge source="n12:2" target="n19:3"/>
     <edge source="n14:3" target="n24:3"/>
   </graph>
