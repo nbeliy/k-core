@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns
+     http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <graph id="G" edgedefault="undirected">
+    <!-- Isolotaed nodes -->
+    <node id="n0:0"/>
+    <node id="n1:0"/>
+    <node id="n2:0"/>
+    <node id="n3:2"/>
+    <edge source="n3:2" target="n3:2"/>
+    <!-- Tree 1 -->
+    <node id="n4:1"/>
+    <node id="n5:1"/>
+    <node id="n6:1"/>
+    <node id="n7:1"/>
+    <edge source="n4:1" target="n6:1"/>
+    <edge source="n5:1" target="n6:1"/>
+    <edge source="n6:1" target="n7:1"/>
+    <!-- Tree 2, single leaf -->
+    <node id="n8:1"/>
+    <!-- Cluster 1 of 2-shell -->
+    <node id="n9:2"/>
+    <node id="n10:2"/>
+    <edge source="n9:2" target="n10:2"/>
+    <!-- Cluster 2 of 2-shell -->
+    <node id="n11:2"/>
+    <node id="n12:2"/>
+    <edge source="n11:2" target="n12:2"/>
+    <!-- 3-shell, first part -->
+    <node id="n13:3"/>
+    <node id="n14:3"/>
+    <node id="n15:3"/>
+    <node id="n16:3"/>
+    <node id="n17:3"/>
+    <node id="n18:3"/>
+    <edge source="n13:3" target="n14:3"/>
+    <edge source="n14:3" target="n15:3"/>
+    <edge source="n15:3" target="n16:3"/>
+    <edge source="n16:3" target="n17:3"/>
+    <edge source="n17:3" target="n18:3"/>
+    <edge source="n18:3" target="n13:3"/>
+    <edge source="n13:3" target="n16:3"/>
+    <edge source="n14:3" target="n17:3"/>
+    <edge source="n15:3" target="n18:3"/>
+    <!-- Bonus edges -->
+    <edge source="n18:3" target="n18:3"/>
+    <edge source="n16:3" target="n17:3"/>
+    <!-- 3-shell, second part -->
+    <node id="n19:3"/>
+    <node id="n20:3"/>
+    <node id="n21:3"/>
+    <node id="n22:3"/>
+    <node id="n23:4"/>
+    <node id="n24:3"/>
+    <edge source="n19:3" target="n20:3"/>
+    <edge source="n20:3" target="n21:3"/>
+    <edge source="n21:3" target="n22:3"/>
+    <edge source="n22:3" target="n23:4"/>
+    <edge source="n23:4" target="n24:3"/>
+    <edge source="n24:3" target="n19:3"/>
+    <edge source="n19:3" target="n22:3"/>
+    <edge source="n20:3" target="n23:4"/>
+    <edge source="n21:3" target="n24:3"/>
+    <!-- Bonus edged -->
+    <edge source="n23:4" target="n23:4"/>
+    <edge source="n23:4" target="n23:4"/>
+    <!-- Connections between shells -->
+    <edge source="n7:1" target="n11:2"/>
+    <edge source="n8:1" target="n10:2"/>
+    <edge source="n10:2" target="n13:3"/>
+    <edge source="n12:2" target="n19:3"/>
+    <edge source="n14:3" target="n24:3"/>
+  </graph>
+</graphml>
