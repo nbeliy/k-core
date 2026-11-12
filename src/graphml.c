@@ -255,9 +255,9 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
   strncpy(attributes[2], "target", STRLEN);
   strncpy(attributes[3], "directed", STRLEN);
   lvl = 0;
-  for (edge = xml_find_element(fp, x, "edge", "id", NULL, 0, -1);
+  for (edge = xml_find_element(fp, x, "edge", NULL, NULL, 0, -1);
       edge.pos >= 0;
-      edge = xml_find_element(fp, x, "edge", "id", NULL, lvl, -1)) {
+      edge = xml_find_element(fp, x, "edge", NULL, NULL, lvl, -1)) {
     lvl += edge.level;
     edge.level = lvl; /* Ugly, but I want to show the nesting level in graph */
 
@@ -312,9 +312,9 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
   xml_jump(fp, x, graph);
   xml_find_element(fp, x, "graph", NULL, NULL, 0, 0);
   lvl = 0;
-  for (edge = xml_find_element(fp, x, "edge", "id", NULL, 0, -1);
+  for (edge = xml_find_element(fp, x, "edge", NULL, NULL, 0, -1);
       edge.pos >= 0;
-      edge = xml_find_element(fp, x, "edge", "id", NULL, lvl, -1)) {
+      edge = xml_find_element(fp, x, "edge", NULL, NULL, lvl, -1)) {
     lvl += edge.level;
     edge.level = lvl; /* Ugly, but I want to show the nesting level in graph */
 
