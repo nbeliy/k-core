@@ -1,5 +1,5 @@
-#include <stdio.h>
 #include <assert.h>
+
 #include "algo.h"
 #include "vector.h"
 #include "verbose.h"
@@ -64,5 +64,6 @@ float *algo_k_core(matrix_t *graph) {
 
   free(mask);
   free(deg);
+  logger(0, "k-shell decomposition done\n");
   return k_shell;
 }
