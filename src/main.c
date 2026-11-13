@@ -7,6 +7,7 @@
 #include "vector.h"
 #include "algo.h"
 #include "graphml.h"
+#include "verbose.h"
 
 const char *argp_program_version = "v0.1.0";
 static char doc[] = "Performs k-shell decomposition of a graph from PATH\v"
@@ -100,9 +101,10 @@ int main(int argc, char *argv[]) {
     exit(10);
   }
 
-  printf("\nDecomposition into k-shells\n");
-  matrix_condense(matrix, 0, NULL, false);
+  //matrix_condense(matrix, 0, NULL, false);
   float *k_deg = algo_k_core(matrix);
+
+  logger(0, "Sorting nodes in shell indexes\n");
   elem_indexed_t * k_sorted = vec_sort(k_deg, matrix->n_columns);
   free(k_deg);
   int core = -1;
@@ -111,12 +113,12 @@ int main(int argc, char *argv[]) {
     int value = k_sorted[i].value;
     if (value != core) {
       core = value;
-      printf("\nShell %d:\n\t", core);
+      logger(0, "\nShell %d:\n\t", core);
     }
-    printf("'%s', ", matrix->col_label[index]);
+    logger(0, "'%s', ", matrix->col_label[index]);
 
   }
-  printf("\n");
+  logger(0, "\n");
   free(k_sorted);
   return 0;
 }
