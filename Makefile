@@ -11,7 +11,7 @@ CC = gcc
 CFLAGS = -Wall -Wextra
 INCLUDES = -I$(INCLUDE)
 
-objects = main.o graphml.o  hashmap.o xml.o yxml.o vector.o matrix.o algo.o
+objects = main.o graphml.o  hashmap.o xml.o yxml.o vector.o matrix.o algo.o verbose.o
 SUBDIR_OBJS := $(objects:%=lib/%)
 
 
