@@ -11,6 +11,7 @@
 #include "graphml.h"
 #include "hashmap.h"
 #include "matrix.h"
+#include "verbose.h"
 
 #define MAXATTR 4
 
@@ -110,16 +111,16 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
   yxml_init(x, x+1, BUFSIZE);
 
   if ((gname == NULL) || (strlen(gname) == 0)) {
-    printf("Searching for first Graph in %s...\n", fname);
+    logger(0, "Searching for first Graph in %s...\n", fname);
   }
   else {
-    printf("Searching for Graph '%s' in %s...\n", gname, fname);
+    logger(0, "Searching for Graph '%s' in %s...\n", gname, fname);
   }
 
   graph = xml_find_element(fp, x, "graphml", NULL, NULL, 0, 0);
   if (graph.pos >= 0) {
     xml_report_pos(graph, buffer, STRLEN);
-    printf("\tFound 'graphml' structure at %s\n", buffer);
+    logger(1, "\tFound 'graphml' structure at %s\n", buffer);
   } else {
     fprintf(stderr, "No 'graphml' structure found in file!\n");
     goto error;
@@ -141,14 +142,14 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     values[2] = NULL;
     values[3] = NULL;
     xml_extract_attributes(fp, x, attributes, values, 4);
-    printf("Found key %s (%s) for %s of type %s\n",
+    logger(0, "Found key %s (%s) for %s of type %s\n",
         values[0], values[2], values[1], values[3]);
     assert(values[1] && strcmp(values[1], "edge") == 0 &&
         "Only keys for edges are supported!");
     assert(values[3] && strcmp(values[3], "string") &&
         "Keys of type string are not supported!");
     if (strcmp(values[3], "float"))
-      printf("Key values will be converted from %s to float\n",
+      logger(0, "Key values will be converted from %s to float\n",
           values[3]);
     /* Getting default */
     key = xml_find_element(fp, x, "default", NULL, NULL, 0, 0);
@@ -160,7 +161,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
       char *val = xml_get_value(fp, x);
       int res = sscanf(val, "%f", &default_weight);
       assert(res && "Can't parse default value for key!");
-      printf("Default value for key is set to %f\n", default_weight);
+      logger(1, "Default value for key is set to %f\n", default_weight);
       free(val);
       xml_skip_to_end(fp, x);
     }
@@ -174,7 +175,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     goto error;
   }
   xml_report_pos(graph, buffer, STRLEN);
-  printf("\tGraph found at %s\n", buffer);
+  logger(1, "\tGraph found at %s\n", buffer);
 
   strncpy(attributes[0], "id", STRLEN);
   strncpy(attributes[1], "edgedefault", STRLEN);
@@ -202,15 +203,15 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     goto error;
   }
   if (graph_oriented)
-    printf("Loading oriented graph '%s'...\n", values[0]);
+    logger(0, "Loading oriented graph '%s'...\n", values[0]);
   else
-    printf("Loading non-oriented graph '%s'...\n", values[0]);
+    logger(0, "Loading non-oriented graph '%s'...\n", values[0]);
 
   /* No need for graph attributes */
   free_attributes(values, 2);
 
   /* building indexes to nodes and edges */
-  printf("First pass: getting nodes...\n");
+  logger(0, "First pass: getting nodes...\n");
   v_count = 0;
   lvl = 0;
   for (node = xml_find_element(fp, x, "node", "id", NULL, 0, -1);
@@ -221,11 +222,11 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
 
     xml_extract_attributes(fp, x, attributes, values, 1);
     xml_report_pos(node, buffer, STRLEN);
-    printf("\tFound node '%s' at %s\n", values[0], buffer);
+    logger(1, "\tFound node '%s' at %s\n", values[0], buffer);
     /* Looking if node contains a sub-graph */
     xml_position_t sub_gr = xml_find_element(fp, x, "graph", "id", NULL, 0, 0);
     if (sub_gr.pos >= 0) {
-      printf("\tNode contains subgraph\n");
+      logger(1, "\tNode contains subgraph\n");
     }
     else {
       /* Adding node to hashmap */
@@ -237,7 +238,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     lvl += sub_gr.level;
     free_attributes(values, 1);
   }
-  printf("Found %ld nodes\n", v_count);
+  logger(0, "Found %ld nodes\n", v_count);
   /* Checking uniqueness of nodes */
   if (v_count != hashmap_count(map)) {
     fprintf(stderr, "Expected %ld nodes, got %ld, duplicated nodes?",
@@ -253,7 +254,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
   }
 
   /* Pass 2: counting edges */
-  printf("Second pass: counting edges...\n");
+  logger(0, "Second pass: counting edges...\n");
   /* Going back to beginning of graph */
   xml_jump(fp, x, graph);
   xml_find_element(fp, x, "graph", NULL, NULL, 0, 0);
@@ -271,7 +272,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     bool oriented = graph_oriented;
     xml_extract_attributes(fp, x, attributes, values, 4);
     xml_report_pos(edge, buffer, STRLEN);
-    printf("\tFound edge '%s' from '%s' to '%s' at %s\n",
+    logger(1, "\tFound edge '%s' from '%s' to '%s' at %s\n",
         values[0], values[1], values[2], buffer);
 
     if (values[1] == NULL || values[2] == NULL) {
@@ -315,7 +316,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
   matrix_column_finalize(matrix);
 
   /* Third pass: registering edges */
-  printf("Third pass: registering edges...\n");
+  logger(0, "Third pass: registering edges...\n");
   xml_jump(fp, x, graph);
   xml_find_element(fp, x, "graph", NULL, NULL, 0, 0);
   lvl = 0;
@@ -328,7 +329,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
     bool oriented = graph_oriented;
     xml_extract_attributes(fp, x, attributes, values, 4);
     xml_report_pos(edge, buffer, STRLEN);
-    printf("\tFound edge '%s' from '%s' to '%s' at %s\n",
+    logger(1, "\tFound edge '%s' from '%s' to '%s' at %s\n",
         values[0], values[1], values[2], buffer);
 
     if (values[1] == NULL || values[2] == NULL) {
@@ -374,7 +375,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
         int res = sscanf(val, "%f", &w);
         assert(res && "Can't parse value for data!");
         lvl += xml_skip_to_end(fp, x);
-        printf("\t\tWeight: %f\n", w);
+        logger(2, "\t\tWeight: %f\n", w);
       }
       else {
         lvl += data.level;
@@ -393,7 +394,7 @@ matrix_t *load_graph(const char *fname, const char *gname, const char *weights) 
   }
 
   // free stuff
-  printf("Closing file...\n");
+  logger(0, "Closing file...\n");
   r = xml_close(fp, x, true);
   if (r < 0) xml_report_error(x, r);
   free_all(fp, x, map, NULL, attributes, values, MAXATTR);
