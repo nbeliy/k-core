@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <assert.h>
 #include <argp.h>
+#include <time.h>
 
 #include "matrix.h"
 #include "vector.h"
@@ -20,6 +21,8 @@ static struct argp_option options[] = {
   {"graph",  'g', "ID", 0, "Load graph ID, instead of first found one", 0},
   {"output",   'o', "FILE", 0,
    "Write decomposition to FILE", 0},
+  {"verbose", 'v', 0, 0, "Increase verbosity, can be repeated", 0},
+  {"quiet", 'q', 0, 0, "Decreease verbosity, can be repeated", 0},
   {"max-name", -1, "NUM", 0, "Maximum lengh of elements and attributes names, "
     "default 25", 1},
   {"max-lvl", -2, "LVL", 0, "Expected maximum nesting level of file, "
@@ -31,6 +34,7 @@ struct arguments {
   char *path;
   char *graph_id;
   char *output;
+  int verbosity;
   unsigned int max_len;
   unsigned int max_lvl;
 };
@@ -48,6 +52,14 @@ static error_t parse_opt (int key, char *arg, struct argp_state *state) {
 
     case 'o':
       arguments->output = arg;
+      break;
+
+    case 'v':
+      arguments->verbosity++;
+      break;
+
+    case 'q':
+      arguments->verbosity--;
       break;
 
     case -1:
@@ -86,27 +98,35 @@ int main(int argc, char *argv[]) {
   arguments.path = NULL;
   arguments.graph_id = NULL;
   arguments.output = NULL;
+  arguments.verbosity = 0;
   arguments.max_len = 25;
   arguments.max_lvl = 20;
 
   argp_parse (&argp, argc, argv, 0, 0, &arguments);
+  setVerbose(arguments.verbosity);
 
+  clock_t start = clock();
   matrix_t* matrix;
   graphml_init(arguments.max_len * 8, arguments.max_lvl);
 
   matrix = load_graph(arguments.path, arguments.graph_id, NULL);
+  logger(0, "Took %f seconds\n", (float)(clock() - start) / CLOCKS_PER_SEC);
 
   if (matrix == NULL) {
     fprintf(stderr, "Failed to load graph!\n");
     exit(10);
   }
 
-  //matrix_condense(matrix, 0, NULL, false);
+  start = clock();
   float *k_deg = algo_k_core(matrix);
+  logger(0, "Took %f seconds\n", (float)(clock() - start) / CLOCKS_PER_SEC);
 
+  start = clock();
   logger(0, "Sorting nodes in shell indexes\n");
   elem_indexed_t * k_sorted = vec_sort(k_deg, matrix->n_columns);
   free(k_deg);
+  logger(0, "Took %f seconds\n", (float)(clock() - start) / CLOCKS_PER_SEC);
+
   int core = -1;
   for (size_t i = 0; i < matrix->n_columns; i++) {
     size_t index = k_sorted[i].index;
