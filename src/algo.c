@@ -26,23 +26,23 @@ float *algo_k_core(matrix_t *graph) {
   assert(mask && "No memory aviable!");
 
   /* Vector that will contain the deg of nodes of G[C] */
-  float *deg = (float *)malloc(size * sizeof(float));
+  float *deg = vector_new(size, 0);
   assert(deg && "No memory aviable!");
+  /* Calculating degrees of full graph */
+  matrix_Mv(graph, mask, deg, size);
 
+  /* Number of remaining nodes nodes in graph */
   size_t n_nodes = size;
 
-  /* While induced sub-graph contains at least one node */
   while (n_nodes > 0) {
     /* Reseting degrees */
     logger(1, "Testing k = %.0f (%lu nodes)\n", k, n_nodes);
-    vec_set(deg, NULL, 0, size);
 
     /* Calculating degrees of induced subgraph:
      * by deg = G * mask_{C}:
      *  deg will contain number of edges connecting nodes from C to given node.
      *  For nodes in C it is effectively the degree of G[C].
      */
-    matrix_Mv(graph, mask, deg, size);
     float min_deg = vec_min(deg, mask, size);
     logger(1, "\tMinimum degree: %.0f", min_deg);
 
@@ -59,7 +59,18 @@ float *algo_k_core(matrix_t *graph) {
     } else logger(1, "\n");
 
     /* At each iteration we filter out nodes with deg <= k */
-    n_nodes = vec_mask_gt(deg, k, mask, size);
+    /* Recalculating degrees and mask */
+    for (size_t i = 0; i < size; i ++) {
+      if (mask[i] && deg[i] <= k) {
+        mask[i] = 0;
+        n_nodes--;
+        /* Removing edges from this node */
+        for (size_t j = graph->col_pointer[i];
+             j < graph->col_pointer[i+1]; j++){
+          deg[graph->row_index[j]] -= graph->v[j];
+        }
+      }
+    } /* End of mask recalculation */
   }
 
   free(mask);
