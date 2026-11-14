@@ -58,8 +58,8 @@ float *algo_k_core(matrix_t *graph) {
       vec_set(k_shell, mask, k, size);
     } else logger(1, "\n");
 
-    /* At each iteration we filter out nodes with deg <= k */
-    /* Recalculating degrees and mask */
+    /* At each iteration we filter out nodes with deg <= k
+     * and recalculating degrees and mask */
     for (size_t i = 0; i < size; i ++) {
       if (mask[i] && deg[i] <= k) {
         mask[i] = 0;
