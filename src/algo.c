@@ -54,20 +54,21 @@ float *algo_k_core(matrix_t *graph) {
     if (min_deg > k) {
       logger(1, " -> Updating k\n");
       k = min_deg;  /* Updating k-index */
-      /* All selected nodes belongs to updated k-core */
-      vec_set(k_shell, mask, k, size);
     } else logger(1, "\n");
 
     /* At each iteration we filter out nodes with deg <= k
      * and recalculating degrees and mask */
     for (size_t i = 0; i < size; i ++) {
-      if (mask[i] && deg[i] <= k) {
-        mask[i] = 0;
-        n_nodes--;
-        /* Removing edges from this node */
-        for (size_t j = graph->col_pointer[i];
-             j < graph->col_pointer[i+1]; j++){
-          deg[graph->row_index[j]] -= graph->v[j];
+      if (mask[i]) {
+        k_shell[i] = k;
+        if (deg[i] <= k) {
+          mask[i] = 0;
+          n_nodes--;
+          /* Removing edges from this node */
+          for (size_t j = graph->col_pointer[i];
+               j < graph->col_pointer[i+1]; j++){
+            deg[graph->row_index[j]] -= graph->v[j];
+          }
         }
       }
     } /* End of mask recalculation */
