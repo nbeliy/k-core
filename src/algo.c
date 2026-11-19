@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stdio.h>
 
 #include "algo.h"
 #include "vector.h"
@@ -78,4 +79,117 @@ float *algo_k_core(matrix_t *graph) {
   free(deg);
   logger(0, "k-shell decomposition done\n");
   return k_shell;
+}
+
+float *algo_batagelj(matrix_t *graph) {
+  logger(0, "Starting k-shell decomposition using Batagelj-Zaverznik alg.\n");
+
+  const size_t size = graph->n_columns;
+  size_t d, md = 0;
+
+  /* Array storing degrees of nodes, also will contain shell indexes */
+  size_t *deg = (size_t*)malloc(size * sizeof(size_t));
+  assert(deg && "No memory aviable!");
+
+  /* Knowing index, will retrieve sorted position */
+  size_t *pos = (size_t*)malloc(size * sizeof(size_t));
+  assert(pos && "No memory aviable!");
+
+  /* Array storing sorted indexes to nodes */
+  size_t *vert = (size_t*)malloc(size * sizeof(size_t));
+  assert(vert && "No memory aviable!");
+
+  /* Calculating degrees of nodes */
+  for (size_t i = 0; i < size; i++) {
+    d = graph->col_pointer[i + 1] - graph->col_pointer[i];
+    deg[i] = d;
+    if (d > md) md = d;
+  }
+  /* Allocating indexes to bins */
+  size_t *bin = (size_t*)calloc((md + 2), sizeof(size_t));
+  assert(bin && "No memory aviable!");
+  /* Counting number of elements in each bin */
+  for (size_t i = 0; i < size; i++)
+    bin[deg[i]] += 1;
+  bin[md + 1] = 0;
+  /* Transforming counts to start positions */
+  size_t start = 0;
+  for (size_t d = 0; d <= md + 1; d++) {
+    size_t count = bin[d];
+    bin[d] = start;
+    start += count;
+  }
+
+  /* Filling vert array with sorted nodes indexes */
+  for (size_t v = 0; v < size; v++) {
+    pos[v] = bin[deg[v]];
+    vert[pos[v]] = v;
+    bin[deg[v]] ++;
+  }
+
+  /* bin[d] points now to the start of next bin, we reset to the start */
+  for (size_t d = md; d > 1; d--) {
+    bin[d] = bin[d-1];
+  }
+  bin[0] = 0;
+  /* End of sorting.
+   * bin[d] points to start of nodes of deg == d
+   * vert[i] contains sorted indexes of nodes
+   * pos[v] points where given node is placed in vert
+   */
+
+  for (size_t i = 0; i < size; i++) {
+    size_t v = vert[i];
+    logger(1, "%s deg = %lu\n", graph->col_label[v], deg[v]);
+    /* Iterating over neighbors */
+    for (size_t j = graph->col_pointer[v];
+         j < graph->col_pointer[v + 1];
+         j++) {
+      size_t u = graph->row_index[j];
+      logger(1, " -> %s deg = %lu\n", graph->col_label[u], deg[u]);
+
+      /* Removing 1 form degree of neighbor only if has superiour degree
+       * (effectively removing connecting edge)
+       */
+      if (deg[u] > deg[v]) {
+        /* Decreasing degree by one will move element one bin left;
+         * Condition deg[u] > deg[v] ensures that u will not be moved before v
+         *
+         * Moving one bin left consists of exchanging positions with first
+         * node (w) of the same bin, then increasing this bin value by one,
+         * so it will point to the next node.
+         *
+         * This will ensure that unprocessed part of nodes is sorted, while
+         * ensuring that order of processed ones is the same
+         */
+        size_t du = deg[u];
+        size_t pu = pos[u];
+        /* Looking for the first node in same bin */
+        size_t pw = bin[du];
+        size_t w = vert[pw];
+        if (u != w) {
+          pos[u] = pw;
+          vert[pu] = w;
+          pos[w] = pu;
+          vert[pw] = u;
+        }
+        bin[du] ++;
+        deg[u] --;
+      } /* End of edge removal */
+    } /* End of neighbors loop */
+  } /* End of vertices loop */
+
+  /* Freeing memory */
+  free(pos);
+  free(vert);
+  free(bin);
+
+  /* Casting deg to float (need better solution) */
+  float *res = (float*)malloc(size * sizeof(float));
+  for (size_t i = 0; i < size; i++)
+    res[i] = deg[i];
+  free(deg);
+
+  logger(0, "k-shell decomposition done\n");
+  return res;
 }
