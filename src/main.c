@@ -156,7 +156,6 @@ int main(int argc, char *argv[]) {
     exit(10);
   }
 
-  start = clock();
   float *k_deg;
   switch (arguments.algo) {
     case 1:
@@ -170,7 +169,6 @@ int main(int argc, char *argv[]) {
       return 1;
       break;
   }
-  logger(0, "Took %f seconds\n", (float)(clock() - start) / CLOCKS_PER_SEC);
 
   start = clock();
   logger(0, "Sorting nodes in shell indexes\n");

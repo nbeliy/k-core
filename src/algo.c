@@ -1,11 +1,13 @@
 #include <assert.h>
 #include <stdio.h>
+#include <time.h>
 
 #include "algo.h"
 #include "vector.h"
 #include "verbose.h"
 
 float *algo_core_slow(matrix_t *graph) {
+  clock_t start = clock();
   logger(0, "Starting k-shell decomposition using edges weights\n");
   const size_t size = graph->n_columns;
 
@@ -85,11 +87,13 @@ float *algo_core_slow(matrix_t *graph) {
 
   free(mask);
   free(deg);
-  logger(0, "k-shell decomposition done\n");
+  logger(0, "k-shell decomposition done (took %f seconds)\n",
+      (float)(clock() - start) / CLOCKS_PER_SEC);
   return k_shell;
 }
 
 float *algo_core_fast(matrix_t *graph) {
+  clock_t start_clock = clock();
   logger(0, "Starting k-shell decomposition using Batagelj-Zaverznik alg.\n");
 
   const size_t size = graph->n_columns;
@@ -168,7 +172,7 @@ float *algo_core_fast(matrix_t *graph) {
          * so it will point to the next node.
          *
          * This will ensure that unprocessed part of nodes is sorted, while
-         * ensuring that order of processed ones is the same
+         * preserving order of processed nodes
          */
         size_t du = deg[u];
         size_t pu = pos[u];
@@ -198,6 +202,7 @@ float *algo_core_fast(matrix_t *graph) {
     res[i] = deg[i];
   free(deg);
 
-  logger(0, "k-shell decomposition done\n");
+  logger(0, "k-shell decomposition done (took %f seconds)\n",
+      (float)(clock() - start_clock) / CLOCKS_PER_SEC);
   return res;
 }
