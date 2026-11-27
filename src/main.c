@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <argp.h>
 #include <time.h>
+#include <string.h>
 
 #include "matrix.h"
 #include "vector.h"
@@ -14,13 +15,24 @@ const char *argp_program_version = "v0.1.0";
 static char doc[] = "Performs k-shell decomposition of a graph from PATH\v"
   "File at PATH must be of graphml format (http://graphml.graphdrawing.org/). "
   "The graph is assummed to be undirected, in case of directed graph, "
-  "calculations are based on in-degrees.";
+  "calculations are based on out-degrees.";
 static char args_doc[] = "PATH";
 
 static struct argp_option options[] = {
   {"graph",  'g', "ID", 0, "Load graph ID, instead of first found one", 0},
   {"output",   'o', "FILE", 0,
    "Write decomposition to FILE", 0},
+  {"algo", 'a', "ALG", 0, "Choose algorythm to use:\n"
+    "auto: Select slow if edges have weights, "
+      "fast overwise (default),\n"
+    "fast: uses number of edges, "
+    "can be used only for standard core decomposition,\n"
+    "slow: uses sum of weights, can be used "
+    "for generalized core decomposition",
+  0},
+  {"weight", 'w', "WEIGHT", 0, "id of the weight attribute "
+    "as defined in input file, if not specified, default weight of 1 is used.",
+  0},
   {"verbose", 'v', 0, 0, "Increase verbosity, can be repeated", 0},
   {"quiet", 'q', 0, 0, "Decreease verbosity, can be repeated", 0},
   {"max-name", -1, "NUM", 0, "Maximum lengh of elements and attributes names, "
@@ -34,6 +46,8 @@ struct arguments {
   char *path;
   char *graph_id;
   char *output;
+  int algo;
+  char *weight;
   int verbosity;
   unsigned int max_len;
   unsigned int max_lvl;
@@ -52,6 +66,23 @@ static error_t parse_opt (int key, char *arg, struct argp_state *state) {
 
     case 'o':
       arguments->output = arg;
+      break;
+
+    case 'a':
+      if (strncmp("auto", arg, 5) == 0)
+        arguments->algo = 0;
+      else if (strncmp("fast", arg, 5) == 0)
+        arguments->algo = 1;
+      else if (strncmp("slow", arg, 5) == 0)
+        arguments->algo = 2;
+      else {
+        fprintf(stderr, "can be only auto/fast/slow, defaulting to auto\n");
+        arguments->algo = 0;
+      }
+      break;
+
+    case 'w':
+      arguments->weight = arg;
       break;
 
     case 'v':
@@ -98,18 +129,26 @@ int main(int argc, char *argv[]) {
   arguments.path = NULL;
   arguments.graph_id = NULL;
   arguments.output = NULL;
+  arguments.weight = NULL;
+  arguments.algo = 0;
   arguments.verbosity = 0;
   arguments.max_len = 25;
   arguments.max_lvl = 20;
 
   argp_parse (&argp, argc, argv, 0, 0, &arguments);
+
+  if (arguments.algo == 0) {
+    if (arguments.weight) arguments.algo = 2;
+    else arguments.algo = 1;
+  }
+
   setVerbose(arguments.verbosity);
 
   clock_t start = clock();
   matrix_t* matrix;
   graphml_init(arguments.max_len * 8, arguments.max_lvl);
 
-  matrix = load_graph(arguments.path, arguments.graph_id, NULL);
+  matrix = load_graph(arguments.path, arguments.graph_id, arguments.weight);
   logger(0, "Took %f seconds\n", (float)(clock() - start) / CLOCKS_PER_SEC);
 
   if (matrix == NULL) {
@@ -118,7 +157,19 @@ int main(int argc, char *argv[]) {
   }
 
   start = clock();
-  float *k_deg = algo_k_core(matrix);
+  float *k_deg;
+  switch (arguments.algo) {
+    case 1:
+      k_deg = algo_core_fast(matrix);
+      break;
+    case 2:
+      k_deg = algo_core_slow(matrix);
+      break;
+    default:
+      fprintf(stderr, "Unknown algorythm index %d\n", arguments.algo);
+      return 1;
+      break;
+  }
   logger(0, "Took %f seconds\n", (float)(clock() - start) / CLOCKS_PER_SEC);
 
   start = clock();

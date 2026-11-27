@@ -28,7 +28,6 @@ matrix_t *matrix_new(size_t n_columns) {
   matrix->n_columns = n_columns;
   matrix->n_values = 0;
 
-
   matrix->col_label = (char**)calloc(n_elem - 1, sizeof(char*));
   matrix->v = NULL;
 
