@@ -76,7 +76,7 @@ static error_t parse_opt (int key, char *arg, struct argp_state *state) {
       else if (strncmp("slow", arg, 5) == 0)
         arguments->algo = 2;
       else {
-        fprintf(stderr, "can be only auto/fast/slow, defaulting to auto\n");
+        fprintf(stderr, "algo can be only auto/fast/slow, defaulting to auto\n");
         arguments->algo = 0;
       }
       break;
