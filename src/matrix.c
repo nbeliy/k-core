@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#include "verbose.h"
 #include "matrix.h"
 #include "vector.h"
 
@@ -22,8 +23,8 @@ matrix_t *matrix_new(size_t n_columns) {
   assert(n_elem < SIZE_MAX && "Number of columns is too big!");
 
   matrix_t *matrix = (matrix_t*)malloc(sizeof(matrix_t));
-  printf("Initializing new matrix with %lu columns at %p\n",
-      n_columns, matrix);
+  logger(2, "Initializing new matrix with %lu columns at %p\n",
+         n_columns, matrix);
 
   matrix->n_columns = n_columns;
   matrix->n_values = 0;
@@ -72,7 +73,7 @@ void matrix_free(matrix_t *self){
   if (self == NULL)
     return;
 
-  printf("Freing matrix at %p\n", self);
+  logger(2, "Freing matrix at %p\n", self);
 
   if (self->col_label) {
     for (i = 0; i < self->n_columns; i++)
@@ -111,7 +112,7 @@ void matrix_column_add(matrix_t *self,
  * Must be called after initializing all columns
  */
 size_t matrix_column_finalize(matrix_t *self) {
-  printf("Finalizing matrix at %p with %lu columns and %lu values\n",
+  logger(1, "Finalizing matrix at %p with %lu columns and %lu values\n",
       self, self->n_columns, self->n_values);
   size_t sum = self->n_values;
 

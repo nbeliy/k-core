@@ -76,7 +76,7 @@ static error_t parse_opt (int key, char *arg, struct argp_state *state) {
       else if (strncmp("slow", arg, 5) == 0)
         arguments->algo = 2;
       else {
-        fprintf(stderr, "algo can be only auto/fast/slow, defaulting to auto\n");
+        logger(-1, "algo can be only auto/fast/slow, defaulting to auto\n");
         arguments->algo = 0;
       }
       break;
@@ -144,16 +144,14 @@ int main(int argc, char *argv[]) {
 
   setVerbose(arguments.verbosity);
 
-  clock_t start = clock();
   matrix_t* matrix;
   graphml_init(arguments.max_len * 8, arguments.max_lvl);
 
   matrix = load_graph(arguments.path, arguments.graph_id, arguments.weight);
-  logger(0, "Took %f seconds\n", (float)(clock() - start) / CLOCKS_PER_SEC);
 
   if (matrix == NULL) {
-    fprintf(stderr, "Failed to load graph!\n");
-    exit(10);
+    logger(-2, "Failed to load graph!\n");
+    exit(1);
   }
 
   float *k_deg;
@@ -165,12 +163,12 @@ int main(int argc, char *argv[]) {
       k_deg = algo_core_slow(matrix);
       break;
     default:
-      fprintf(stderr, "Unknown algorythm index %d\n", arguments.algo);
+      logger(-2, "Unknown algorythm index %d\n", arguments.algo);
       return 1;
       break;
   }
 
-  start = clock();
+  clock_t start = clock();
   logger(0, "Sorting nodes in shell indexes\n");
   elem_indexed_t * k_sorted = vec_sort(k_deg, matrix->n_columns);
   free(k_deg);
@@ -188,6 +186,7 @@ int main(int argc, char *argv[]) {
 
   }
   logger(0, "\n");
+  matrix_free(matrix);
   free(k_sorted);
   return 0;
 }

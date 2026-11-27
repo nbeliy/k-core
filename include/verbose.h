@@ -10,6 +10,8 @@
  * @param restrict Format of message, same as for printf
  * @param ... Arguments with data to print
  * @return Number of characters printed
+ *
+ * Negative level messages are always sent to stderr
  */
 
 int logger(int level, const char * restrict format, ...);

@@ -9,12 +9,16 @@ void setVerbose(int level) {
 }
 
 int logger(int level, const char * restrict format, ...) {
+    int ret = 0;
     if( level > Verbose )
-        return 0;
+        return ret;
 
     va_list args;
     va_start(args, format);
-    int ret = vprintf(format, args);
+    if (level >= 0)
+      ret = vfprintf(stdout, format, args);
+    else
+      ret = vfprintf(stderr, format, args);
     va_end(args);
 
     return ret;
