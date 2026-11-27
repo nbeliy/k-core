@@ -5,8 +5,8 @@
 #include "vector.h"
 #include "verbose.h"
 
-float *algo_k_core(matrix_t *graph) {
-  logger(0, "Starting k-shell decomposition\n");
+float *algo_core_slow(matrix_t *graph) {
+  logger(0, "Starting k-shell decomposition using edges weights\n");
   const size_t size = graph->n_columns;
 
   /* Current core index
@@ -30,7 +30,15 @@ float *algo_k_core(matrix_t *graph) {
   float *deg = vector_new(size, 0);
   assert(deg && "No memory aviable!");
   /* Calculating degrees of full graph */
-  matrix_Mv(graph, mask, deg, size);
+  for (size_t col = 0; col < size; col++) {
+    float sum = 0;
+    for (size_t row = graph->col_pointer[col];
+         row < graph->col_pointer[col + 1];
+         row++) {
+      sum += graph->v[row];
+    }
+    deg[col] = sum;
+  }
 
   /* Number of remaining nodes nodes in graph */
   size_t n_nodes = size;
@@ -81,7 +89,7 @@ float *algo_k_core(matrix_t *graph) {
   return k_shell;
 }
 
-float *algo_batagelj(matrix_t *graph) {
+float *algo_core_fast(matrix_t *graph) {
   logger(0, "Starting k-shell decomposition using Batagelj-Zaverznik alg.\n");
 
   const size_t size = graph->n_columns;
