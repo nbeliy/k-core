@@ -1,6 +1,8 @@
 #ifndef GRAPHHML_H
 #define GRAPHHML_H
 
+#include <stdio.h>
+
 #include "matrix.h"
 
 /** @file
@@ -30,6 +32,14 @@ void graphml_init(unsigned long strlen, unsigned long levels);
  * Run matrix_condense() to make each element unique.
  */
 matrix_t *load_graph(const char *fname, const char *gname, const char *attr);
+
+FILE *save_init(const char* path);
+void save_close(FILE *fp);
+
+void save_key(FILE *fp, const char *id, const char *type, const char* name);
+void save_graph(FILE *fp, matrix_t *graph, const char *name,
+                const char *edge_key,
+                const char *node_key, const float *node_data);
 
 #endif //GRAPHHML_H
 

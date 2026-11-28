@@ -168,6 +168,18 @@ int main(int argc, char *argv[]) {
       break;
   }
 
+  if (arguments.output) {
+    FILE *fp = save_init(arguments.output);
+    save_key(fp, "id1", "node", "shell index");
+    if (arguments.weight) {
+      save_key(fp, "id2", "edge", arguments.output);
+      save_graph(fp, matrix, "G", "id2", "id1", k_deg);
+    } else {
+      save_graph(fp, matrix, "G", NULL, "id1", k_deg);
+    }
+    save_close(fp);
+  }
+
   clock_t start = clock();
   logger(0, "Sorting nodes in shell indexes\n");
   elem_indexed_t * k_sorted = vec_sort(k_deg, matrix->n_columns);
@@ -186,6 +198,7 @@ int main(int argc, char *argv[]) {
 
   }
   logger(0, "\n");
+
   matrix_free(matrix);
   free(k_sorted);
   return 0;

@@ -402,3 +402,73 @@ error:
   free_all(fp, x, map, matrix, attributes, values, MAXATTR);
   return NULL;
 }
+
+FILE * save_init(const char* path) {
+  logger(1, "Opening %s for writing\n", path);
+  FILE *fp = fopen(path, "w");
+  assert(fp && "Can't open file for writing!");
+  logger(2, "Writing preambual\n");
+  fprintf(fp, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+  fprintf(fp, "<graphml xmlns=\"http://graphml.graphdrawing.org/xmlns\""
+      "  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n");
+  fprintf(fp, "xsi:schemaLocation=\"http://graphml.graphdrawing.org/xmlns "
+          "http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd\">\n");
+
+  return fp;
+}
+
+void save_close(FILE *fp) {
+  fprintf(fp, "</graphml>");
+  fclose(fp);
+}
+
+void save_key(FILE *fp, const char *id, const char *type, const char* name) {
+  logger(2, "Saving key %s (%s) for %s\n", id, name, type);
+  fprintf(fp, "<key id=\"%s\" for=\"%s\" attr.name=\"%s\" "
+              "attr.type=\"float\" />\n", id, type, name);
+}
+
+void save_graph(FILE *fp, matrix_t *graph, const char *name,
+                const char *edge_key,
+                const char *node_key, const float *node_data) {
+  logger(1, "Saving graph %s with %lu nodes and %lu edges\n",
+         name, graph->n_columns, graph->n_values);
+  fprintf(fp, "  <graph id=\"%s\" edgedefault=\"directed\">\n", name);
+  logger(2, "Saving nodes...\n");
+  if (node_key) {
+    for (size_t col = 0; col < graph->n_columns; col ++) {
+      fprintf(fp, "    <node id=\"%s\">\n", graph->col_label[col]);
+      fprintf(fp, "      <data key=\"%s\">%f</data>\n", node_key, node_data[col]);
+      fprintf(fp, "    </node>\n");
+    }
+  } else {
+    for (size_t col = 0; col < graph->n_columns; col ++) {
+      fprintf(fp, "    <node id=\"%s\"/>\n", graph->col_label[col]);
+    }
+  }
+  logger(2, "Saving edges...\n");
+  if (edge_key) {
+    for (size_t col = 0; col < graph->n_columns; col ++)
+      for (size_t row = graph->col_pointer[col];
+           row < graph->col_pointer[col + 1];
+           row ++) {
+        fprintf(fp, "    <edge source=\"%s\" target=\"%s\">\n",
+                graph->col_label[col],
+                graph->col_label[graph->row_index[row]]);
+        fprintf(fp, "      <data key=\"%s\">%f</data>\n", edge_key, graph->v[row]);
+        fprintf(fp, "    </edge>\n");
+      }
+  } else {
+    for (size_t col = 0; col < graph->n_columns; col ++)
+      for (size_t row = graph->col_pointer[col];
+           row < graph->col_pointer[col + 1];
+           row ++) {
+        fprintf(fp, "    <edge source=\"%s\" target=\"%s\"/>\n",
+                graph->col_label[col],
+                graph->col_label[graph->row_index[row]]);
+      }
+
+  }
+  logger(2, "Finalizing graph...\n");
+  fprintf(fp, "  </graph>\n");
+}
