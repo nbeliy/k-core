@@ -33,10 +33,45 @@ void graphml_init(unsigned long strlen, unsigned long levels);
  */
 matrix_t *load_graph(const char *fname, const char *gname, const char *attr);
 
+/**
+ * @brief Open file for saving graph
+ * @param path Path to file to save into
+ * @return Pointer to file
+ *
+ * Opened file is replaced, and a preambula is written to it
+ */
 FILE *save_init(const char* path);
+
+/**
+ * @brief Closes opened file
+ * @param fp Pointer to opened file
+ */
 void save_close(FILE *fp);
 
+/**
+ * @brief Writes key definition to opened file
+ * @param fp Pointer to opened file
+ * @param id Key id
+ * @param type Type of the key: graph, edge, node
+ * @param name Name of the key
+ *
+ * The type of data is float, without default value
+ */
 void save_key(FILE *fp, const char *id, const char *type, const char* name);
+
+/**
+ * @brief Writes graph to file
+ * @param fp Opened file
+ * @param graph Pointer to the graph to write
+ * @param name Name of the graph
+ * @param edge_key Key id of the edge data, if NULL no edge data is saved
+ * @param node_key Key id of the node data, if NULL no edge data is saved
+ * @param node_data Float array with node weights,
+ * assumed of size as number of nodes
+ *
+ * Can be called several times to save different graphs. Uniqness of names
+ * is not verified.
+ */
 void save_graph(FILE *fp, matrix_t *graph, const char *name,
                 const char *edge_key,
                 const char *node_key, const float *node_data);
