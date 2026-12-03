@@ -135,7 +135,7 @@ float *algo_core_fast(matrix_t *graph) {
   }
 
   /* bin[d] points now to the start of next bin, we reset to the start */
-  for (size_t d = md; d > 1; d--) {
+  for (size_t d = md; d > 0; d--) {
     bin[d] = bin[d-1];
   }
   bin[0] = 0;
@@ -175,6 +175,9 @@ float *algo_core_fast(matrix_t *graph) {
         size_t pw = bin[du];
         size_t w = vert[pw];
         if (u != w) {
+          logger(1, "    swapping %s(%lu) and %s(%lu)\n",
+                 graph->col_label[u], u,
+                 graph->col_label[w], w);
           pos[u] = pw;
           vert[pu] = w;
           pos[w] = pu;
