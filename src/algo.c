@@ -31,15 +31,9 @@ float *algo_core_slow(matrix_t *graph) {
   /* Vector that will contain the deg of nodes of G[C] */
   float *deg = vector_new(size, 0);
   assert(deg && "No memory aviable!");
-  /* Calculating degrees of full graph */
-  for (size_t col = 0; col < size; col++) {
-    float sum = 0;
-    for (size_t row = graph->col_pointer[col];
-         row < graph->col_pointer[col + 1];
-         row++) {
-      sum += graph->v[row];
-    }
-    deg[col] = sum;
+  /* Calculating in-degrees of full graph */
+  for (size_t i = 0; i < graph->n_values; i++){
+    deg[graph->row_index[i]] += graph->v[i];
   }
 
   /* Number of remaining nodes nodes in graph */
@@ -100,7 +94,7 @@ float *algo_core_fast(matrix_t *graph) {
   size_t d, md = 0;
 
   /* Array storing degrees of nodes, also will contain shell indexes */
-  size_t *deg = (size_t*)malloc(size * sizeof(size_t));
+  size_t *deg = (size_t*)calloc(size, sizeof(size_t));
   assert(deg && "No memory aviable!");
 
   /* Knowing index, will retrieve sorted position */
@@ -111,12 +105,13 @@ float *algo_core_fast(matrix_t *graph) {
   size_t *vert = (size_t*)malloc(size * sizeof(size_t));
   assert(vert && "No memory aviable!");
 
-  /* Calculating degrees of nodes */
-  for (size_t i = 0; i < size; i++) {
-    d = graph->col_pointer[i + 1] - graph->col_pointer[i];
-    deg[i] = d;
+  /* Calculating in-degrees of nodes */
+  for (size_t i = 0; i < graph->n_values; i++){
+    size_t r = graph->row_index[i];
+    d = (deg[r] += 1);
     if (d > md) md = d;
   }
+
   /* Allocating indexes to bins */
   size_t *bin = (size_t*)calloc((md + 2), sizeof(size_t));
   assert(bin && "No memory aviable!");
