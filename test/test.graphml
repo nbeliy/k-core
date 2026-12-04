@@ -237,22 +237,22 @@
   </graph>
   <graph id="GT" edgedefault="directed">
     <!-- Directed tree -->
-    <node id="n0"/>
-    <node id="n1"/>
-    <node id="n2"/>
-    <node id="n3"/>
-    <node id="n4"/>
-    <edge source="n0" target="n1"/>
-    <edge source="n1" target="n2"/>
-    <edge source="n2" target="n3"/>
-    <edge source="n3" target="n4"/>
+    <node id="n0:0"/>
+    <node id="n1:0"/>
+    <node id="n2:0"/>
+    <node id="n3:0"/>
+    <node id="n4:0"/>
+    <edge source="n0:0" target="n1:0"/>
+    <edge source="n1:0" target="n2:0"/>
+    <edge source="n2:0" target="n3:0"/>
+    <edge source="n3:0" target="n4:0"/>
   </graph>
   <graph id="GI" edgedefault="directed">
     <!-- No edges -->
-    <node id="n0"/>
-    <node id="n1"/>
-    <node id="n2"/>
-    <node id="n3"/>
-    <node id="n4"/>
+    <node id="n0:0"/>
+    <node id="n1:0"/>
+    <node id="n2:0"/>
+    <node id="n3:0"/>
+    <node id="n4:0"/>
   </graph>
 </graphml>
