@@ -1,43 +1,262 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <graphml xmlns="http://graphml.graphdrawing.org/xmlns">
-  <graph id="G" edgedefault="undirected">
-    <node id="n00_1"/>
-    <node id="n01_1"/>
-    <node id="n02_1"/>
-    <node id="n03_1"/>
-    <node id="n04_1"/>
-    <node id="n05_1"/>
-    <node id="n06_2"/>
-    <node id="n07_2"/>
-    <node id="n08_2"/>
-    <node id="n09_3"/>
-    <node id="n10_3"/>
-    <node id="n11_3"/>
-    <node id="n12_3"/>
-    <edge source="n00_1" target="n03_1"/>
-    <edge source="n01_1" target="n03_1"/>
-    <edge source="n02_1" target="n03_1"/>
-    <edge source="n03_1" target="n11_3"/>
-    <edge source="n04_1" target="n12_3"/>
-    <edge source="n05_1" target="n06_2"/>
-    <edge source="n06_2" target="n10_3"/>
-    <edge source="n06_2" target="n12_3"/>
-    <edge source="n07_2" target="n10_3"/>
-    <edge source="n07_2" target="n08_2"/>
-    <edge source="n08_2" target="n10_3"/>
-    <edge source="n09_3" target="n10_3"/>
-    <edge source="n09_3" target="n11_3"/>
-    <edge source="n09_3" target="n12_3"/>
-    <edge source="n10_3" target="n11_3"/>
-    <edge source="n10_3" target="n12_3"/>
-    <edge source="n11_3" target="n12_3"/>
+  <graph id="G0" edgedefault="undirected">
+    <!-- Base undirected multigraph with loops -->
+    <!-- Isolotaed nodes -->
+    <node id="n0:0"/>
+    <node id="n1:0"/>
+    <node id="n2:0"/>
+    <node id="n3:2"/>
+    <edge source="n3:2" target="n3:2"/>
+    <!-- Tree 1 -->
+    <node id="n4:1"/>
+    <node id="n5:1"/>
+    <node id="n6:1"/>
+    <node id="n7:1"/>
+    <edge source="n4:1" target="n6:1"/>
+    <edge source="n5:1" target="n6:1"/>
+    <edge source="n6:1" target="n7:1"/>
+    <!-- Tree 2, single leaf -->
+    <node id="n8:1"/>
+    <!-- Cluster 1 of 2-shell -->
+    <node id="n9:2"/>
+    <node id="n10:2"/>
+    <edge source="n9:2" target="n10:2"/>
+    <edge source="n9:2" target="n10:2"/>
+    <!-- Cluster 2 of 2-shell -->
+    <node id="n11:2"/>
+    <node id="n12:2"/>
+    <edge source="n11:2" target="n12:2"/>
+    <!-- 3-shell, first part -->
+    <node id="n13:3"/>
+    <node id="n14:3"/>
+    <node id="n15:3"/>
+    <node id="n16:3"/>
+    <node id="n17:3"/>
+    <node id="n18:3"/>
+    <edge source="n13:3" target="n14:3"/>
+    <edge source="n14:3" target="n15:3"/>
+    <edge source="n15:3" target="n16:3"/>
+    <edge source="n16:3" target="n17:3"/>
+    <edge source="n17:3" target="n18:3"/>
+    <edge source="n18:3" target="n13:3"/>
+    <edge source="n13:3" target="n16:3"/>
+    <edge source="n14:3" target="n17:3"/>
+    <edge source="n15:3" target="n18:3"/>
+    <!-- Bonus edges -->
+    <edge source="n18:3" target="n18:3"/>
+    <edge source="n16:3" target="n17:3"/>
+    <!-- 3-shell, second part -->
+    <node id="n19:3"/>
+    <node id="n20:3"/>
+    <node id="n21:3"/>
+    <node id="n22:3"/>
+    <node id="n23:4"/>
+    <node id="n24:3"/>
+    <edge source="n19:3" target="n20:3"/>
+    <edge source="n20:3" target="n21:3"/>
+    <edge source="n21:3" target="n22:3"/>
+    <edge source="n22:3" target="n23:4"/>
+    <edge source="n23:4" target="n24:3"/>
+    <edge source="n24:3" target="n19:3"/>
+    <edge source="n19:3" target="n22:3"/>
+    <edge source="n20:3" target="n23:4"/>
+    <edge source="n21:3" target="n24:3"/>
+    <!-- Bonus edged -->
+    <edge source="n23:4" target="n23:4"/>
+    <edge source="n23:4" target="n23:4"/>
+    <!-- Connections between shells -->
+    <edge source="n7:1" target="n11:2"/>
+    <edge source="n8:1" target="n10:2"/>
+    <edge source="n10:2" target="n13:3"/>
+    <edge source="n11:2" target="n13:3"/>
+    <edge source="n12:2" target="n14:3"/>
+    <edge source="n12:2" target="n19:3"/>
+    <edge source="n14:3" target="n24:3"/>
   </graph>
-  <graph id="X" edgedefault="undirected">
-    <node id="X"/>
-    <node id="X"/>
-    <node id="X"/>
-    <edge id="x1" source="A" target="B"/>
-    <edge id="x2" source="A" target="B"/>
-    <edge id="x3" source="B" target="C"/>
+  <graph id="G1" edgedefault="undirected">
+    <!-- Same graph without loops -->
+    <!-- Isolotaed nodes -->
+    <node id="n0:0"/>
+    <node id="n1:0"/>
+    <node id="n2:0"/>
+    <node id="n3:0"/>
+    <!-- Tree 1 -->
+    <node id="n4:1"/>
+    <node id="n5:1"/>
+    <node id="n6:1"/>
+    <node id="n7:1"/>
+    <edge source="n4:1" target="n6:1"/>
+    <edge source="n5:1" target="n6:1"/>
+    <edge source="n6:1" target="n7:1"/>
+    <!-- Tree 2, single leaf -->
+    <node id="n8:1"/>
+    <!-- Cluster 1 of 2-shell -->
+    <node id="n9:2"/>
+    <node id="n10:2"/>
+    <edge source="n9:2" target="n10:2"/>
+    <edge source="n9:2" target="n10:2"/>
+    <!-- Cluster 2 of 2-shell -->
+    <node id="n11:2"/>
+    <node id="n12:2"/>
+    <edge source="n11:2" target="n12:2"/>
+    <!-- 3-shell, first part -->
+    <node id="n13:3"/>
+    <node id="n14:3"/>
+    <node id="n15:3"/>
+    <node id="n16:3"/>
+    <node id="n17:3"/>
+    <node id="n18:3"/>
+    <edge source="n13:3" target="n14:3"/>
+    <edge source="n14:3" target="n15:3"/>
+    <edge source="n15:3" target="n16:3"/>
+    <edge source="n16:3" target="n17:3"/>
+    <edge source="n17:3" target="n18:3"/>
+    <edge source="n18:3" target="n13:3"/>
+    <edge source="n13:3" target="n16:3"/>
+    <edge source="n14:3" target="n17:3"/>
+    <edge source="n15:3" target="n18:3"/>
+    <!-- Bonus edges -->
+    <edge source="n16:3" target="n17:3"/>
+    <!-- 3-shell, second part -->
+    <node id="n19:3"/>
+    <node id="n20:3"/>
+    <node id="n21:3"/>
+    <node id="n22:3"/>
+    <node id="n23:3"/>
+    <node id="n24:3"/>
+    <edge source="n19:3" target="n20:3"/>
+    <edge source="n20:3" target="n21:3"/>
+    <edge source="n21:3" target="n22:3"/>
+    <edge source="n22:3" target="n23:3"/>
+    <edge source="n23:3" target="n24:3"/>
+    <edge source="n24:3" target="n19:3"/>
+    <edge source="n19:3" target="n22:3"/>
+    <edge source="n20:3" target="n23:3"/>
+    <edge source="n21:3" target="n24:3"/>
+    <!-- Connections between shells -->
+    <edge source="n7:1" target="n11:2"/>
+    <edge source="n8:1" target="n10:2"/>
+    <edge source="n10:2" target="n13:3"/>
+    <edge source="n11:2" target="n13:3"/>
+    <edge source="n12:2" target="n14:3"/>
+    <edge source="n12:2" target="n19:3"/>
+    <edge source="n14:3" target="n24:3"/>
+  </graph>
+  <graph id="G2" edgedefault="undirected">
+    <!-- Simple version of the same graph -->
+    <!-- Isolotaed nodes -->
+    <node id="n0:0"/>
+    <node id="n1:0"/>
+    <node id="n2:0"/>
+    <node id="n3:0"/>
+    <!-- Tree 1 -->
+    <node id="n4:1"/>
+    <node id="n5:1"/>
+    <node id="n6:1"/>
+    <node id="n7:1"/>
+    <edge source="n4:1" target="n6:1"/>
+    <edge source="n5:1" target="n6:1"/>
+    <edge source="n6:1" target="n7:1"/>
+    <!-- Tree 2, single leaf -->
+    <node id="n8:1"/>
+    <!-- Cluster 1 of 2-shell -->
+    <node id="n9:1"/>
+    <node id="n10:1"/>
+    <edge source="n9:1" target="n10:1"/>
+    <!-- Cluster 2 of 2-shell -->
+    <node id="n11:2"/>
+    <node id="n12:2"/>
+    <edge source="n11:2" target="n12:2"/>
+    <!-- 3-shell, first part -->
+    <node id="n13:3"/>
+    <node id="n14:3"/>
+    <node id="n15:3"/>
+    <node id="n16:3"/>
+    <node id="n17:3"/>
+    <node id="n18:3"/>
+    <edge source="n13:3" target="n14:3"/>
+    <edge source="n14:3" target="n15:3"/>
+    <edge source="n15:3" target="n16:3"/>
+    <edge source="n16:3" target="n17:3"/>
+    <edge source="n17:3" target="n18:3"/>
+    <edge source="n18:3" target="n13:3"/>
+    <edge source="n13:3" target="n16:3"/>
+    <edge source="n14:3" target="n17:3"/>
+    <edge source="n15:3" target="n18:3"/>
+    <!-- 3-shell, second part -->
+    <node id="n19:3"/>
+    <node id="n20:3"/>
+    <node id="n21:3"/>
+    <node id="n22:3"/>
+    <node id="n23:3"/>
+    <node id="n24:3"/>
+    <edge source="n19:3" target="n20:3"/>
+    <edge source="n20:3" target="n21:3"/>
+    <edge source="n21:3" target="n22:3"/>
+    <edge source="n22:3" target="n23:3"/>
+    <edge source="n23:3" target="n24:3"/>
+    <edge source="n24:3" target="n19:3"/>
+    <edge source="n19:3" target="n22:3"/>
+    <edge source="n20:3" target="n23:3"/>
+    <edge source="n21:3" target="n24:3"/>
+    <!-- Connections between shells -->
+    <edge source="n7:1" target="n11:2"/>
+    <edge source="n8:1" target="n10:2"/>
+    <edge source="n10:1" target="n13:3"/>
+    <edge source="n11:2" target="n13:3"/>
+    <edge source="n12:2" target="n14:3"/>
+    <edge source="n12:2" target="n19:3"/>
+    <edge source="n14:3" target="n24:3"/>
+  </graph>
+  <graph id="GD" edgedefault="directed">
+    <!-- Simple directed graph -->
+    <!-- Isolotaed nodes -->
+    <node id="n0"/>
+    <node id="n1"/>
+    <node id="n2"/>
+    <node id="n3"/>
+    <node id="n4"/>
+    <edge source="n0" target="n1"/>
+    <edge source="n1" target="n2"/>
+    <edge source="n2" target="n3"/>
+    <edge source="n3" target="n4"/>
+    <edge source="n3" target="n1"/>
+  </graph>
+  <graph id="GDI" edgedefault="directed">
+    <!-- Same as before but with reveresed edges -->
+    <!-- Isolotaed nodes -->
+    <node id="n0"/>
+    <node id="n1"/>
+    <node id="n2"/>
+    <node id="n3"/>
+    <node id="n4"/>
+    <edge source="n1" target="n0"/>
+    <edge source="n2" target="n1"/>
+    <edge source="n3" target="n2"/>
+    <edge source="n4" target="n3"/>
+    <edge source="n1" target="n3"/>
+  </graph>
+  <graph id="GT" edgedefault="directed">
+    <!-- Directed tree -->
+    <!-- Isolotaed nodes -->
+    <node id="n0"/>
+    <node id="n1"/>
+    <node id="n2"/>
+    <node id="n3"/>
+    <node id="n4"/>
+    <edge source="n0" target="n1"/>
+    <edge source="n1" target="n2"/>
+    <edge source="n2" target="n3"/>
+    <edge source="n3" target="n4"/>
+  </graph>
+  <graph id="GI" edgedefault="directed">
+    <!-- No edges -->
+    <!-- Isolotaed nodes -->
+    <node id="n0"/>
+    <node id="n1"/>
+    <node id="n2"/>
+    <node id="n3"/>
+    <node id="n4"/>
   </graph>
 </graphml>
