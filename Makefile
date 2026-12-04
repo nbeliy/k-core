@@ -29,6 +29,11 @@ test_vector: vector.o test/test_vector.c
 	$(CC) $(CFLAGS) -I$(INCLUDE) lib/vector.o test/test_vector.c -o build/tests/test_vector
 	./build/tests/test_vector
 
+test_core: graphml.o  hashmap.o xml.o yxml.o vector.o matrix.o algo.o verbose.o test/test_core.c
+	mkdir -p build/tests/
+	$(CC) $(CFLAGS) -I$(INCLUDE) lib/graphml.o  lib/hashmap.o lib/xml.o lib/yxml.o lib/vector.o lib/matrix.o lib/algo.o lib/verbose.o test/test_core.c -o build/tests/test_core
+	./build/tests/test_core
+
 $(objects): %.o: %.c
 	$(CC) -c $(CFLAGS) $< -o $(LIB)/$@ $(INCLUDES)
 

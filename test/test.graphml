@@ -202,7 +202,7 @@
     <edge source="n21:3" target="n24:3"/>
     <!-- Connections between shells -->
     <edge source="n7:1" target="n11:2"/>
-    <edge source="n8:1" target="n10:2"/>
+    <edge source="n8:1" target="n10:1"/>
     <edge source="n10:1" target="n13:3"/>
     <edge source="n11:2" target="n13:3"/>
     <edge source="n12:2" target="n14:3"/>
@@ -211,35 +211,32 @@
   </graph>
   <graph id="GD" edgedefault="directed">
     <!-- Simple directed graph -->
-    <!-- Isolotaed nodes -->
-    <node id="n0"/>
-    <node id="n1"/>
-    <node id="n2"/>
-    <node id="n3"/>
-    <node id="n4"/>
-    <edge source="n0" target="n1"/>
-    <edge source="n1" target="n2"/>
-    <edge source="n2" target="n3"/>
-    <edge source="n3" target="n4"/>
-    <edge source="n3" target="n1"/>
+    <node id="n0:0"/>
+    <node id="n1:1"/>
+    <node id="n2:1"/>
+    <node id="n3:1"/>
+    <node id="n4:1"/>
+    <edge source="n0:0" target="n1:1"/>
+    <edge source="n1:1" target="n2:1"/>
+    <edge source="n2:1" target="n3:1"/>
+    <edge source="n3:1" target="n4:1"/>
+    <edge source="n3:1" target="n1:1"/>
   </graph>
   <graph id="GDI" edgedefault="directed">
     <!-- Same as before but with reveresed edges -->
-    <!-- Isolotaed nodes -->
-    <node id="n0"/>
-    <node id="n1"/>
-    <node id="n2"/>
-    <node id="n3"/>
-    <node id="n4"/>
-    <edge source="n1" target="n0"/>
-    <edge source="n2" target="n1"/>
-    <edge source="n3" target="n2"/>
-    <edge source="n4" target="n3"/>
-    <edge source="n1" target="n3"/>
+    <node id="n0:1"/>
+    <node id="n1:1"/>
+    <node id="n2:1"/>
+    <node id="n3:1"/>
+    <node id="n4:0"/>
+    <edge source="n1:1" target="n0:1"/>
+    <edge source="n2:1" target="n1:1"/>
+    <edge source="n3:1" target="n2:1"/>
+    <edge source="n4:0" target="n3:1"/>
+    <edge source="n1:1" target="n3:1"/>
   </graph>
   <graph id="GT" edgedefault="directed">
     <!-- Directed tree -->
-    <!-- Isolotaed nodes -->
     <node id="n0"/>
     <node id="n1"/>
     <node id="n2"/>
@@ -252,7 +249,6 @@
   </graph>
   <graph id="GI" edgedefault="directed">
     <!-- No edges -->
-    <!-- Isolotaed nodes -->
     <node id="n0"/>
     <node id="n1"/>
     <node id="n2"/>
