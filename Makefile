@@ -3,6 +3,7 @@ SRC = src
 INCLUDE = include
 BUILD = build
 TESTS = $(BUILD)/tests
+BENCH = $(BUILD)/benchmarks
 
 vpath %.c ./src
 vpath %.h ./include
@@ -35,6 +36,14 @@ test_core: test/test_core.c $(objects)
 	mkdir -p $(TESTS)
 	$(CC) $(CFLAGS) $(INCLUDES) $< $(SUBDIR_OBJS) -o $(TESTS)/$@
 	./$(TESTS)/$@
+
+bench_graphml: test/benchmark_graphml.c $(objects)
+	mkdir -p $(BENCH)
+	$(CC) $(CFLAGS) $(INCLUDES) $< $(SUBDIR_OBJS) -o $(BENCH)/$@
+
+bench_core: test/benchmark_core.c $(objects)
+	mkdir -p $(BENCH)
+	$(CC) $(CFLAGS) $(INCLUDES) $< $(SUBDIR_OBJS) -o $(BENCH)/$@
 
 $(objects): %.o: %.c
 	$(CC) -c $(CFLAGS) $< -o $(LIB)/$@ $(INCLUDES)
