@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <string.h>
 #include <time.h>
+#include <math.h>
 
 #include "matrix.h"
 #include "graphml.h"
@@ -28,28 +29,34 @@ int main(int argc, char** argv) {
       path, nodes, edges);
 
   printf("Fast algorythm\n");
-  start = clock();
+  float time = 0;
+  float time2 = 0;
   for (int i = 0; i < iter; i ++) {
+    start = clock();
     free(algo_core_fast(matrix));
+    float x = (float)(clock() - start) / CLOCKS_PER_SEC;
+    time += x;
+    time2 += x*x;
   }
-  float total_time = (float)(clock() - start) / CLOCKS_PER_SEC;
-  printf("%d iterations took %g seconds in total\n", iter, total_time);
-  total_time /= iter;
-  printf("\t %g seconds per iteration\n", total_time);
-  printf("\t %g seconds per iteration and node\n", total_time / nodes);
-  printf("\t %g seconds per iteration and edge\n", total_time / edges);
+  printf("%d iterations took %g seconds in total\n", iter, time);
+  time /= iter;
+  float var = sqrtf(time2 / iter - time * time);
+  printf("\t %e +- %e seconds per iteration\n", time, var);
 
   printf("Slow algorythm\n");
-  start = clock();
+  time = 0;
+  time2 = 0;
   for (int i = 0; i < iter; i ++) {
+    start = clock();
     free(algo_core_slow(matrix));
+    float x = (float)(clock() - start) / CLOCKS_PER_SEC;
+    time += x;
+    time2 += x*x;
   }
-  total_time = (float)(clock() - start) / CLOCKS_PER_SEC;
-  printf("%d iterations took %g seconds in total\n", iter, total_time);
-  total_time /= iter;
-  printf("\t %g seconds per iteration\n", total_time);
-  printf("\t %g seconds per iteration and node\n", total_time / nodes);
-  printf("\t %g seconds per iteration and edge\n", total_time / edges);
+  printf("%d iterations took %g seconds in total\n", iter, time);
+  time /= iter;
+  var = sqrtf(time2 / iter - time * time);
+  printf("\t %e +- %e seconds per iteration\n", time, var);
 
   matrix_free(matrix);
 }

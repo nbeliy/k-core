@@ -39,11 +39,11 @@ test_core: test/test_core.c $(objects)
 
 bench_graphml: test/benchmark_graphml.c $(objects)
 	mkdir -p $(BENCH)
-	$(CC) $(CFLAGS) $(INCLUDES) $< $(SUBDIR_OBJS) -o $(BENCH)/$@
+	$(CC) $(CFLAGS) $(INCLUDES) $< $(SUBDIR_OBJS) -o $(BENCH)/$@ -lm
 
 bench_core: test/benchmark_core.c $(objects)
 	mkdir -p $(BENCH)
-	$(CC) $(CFLAGS) $(INCLUDES) $< $(SUBDIR_OBJS) -o $(BENCH)/$@
+	$(CC) $(CFLAGS) $(INCLUDES) $< $(SUBDIR_OBJS) -o $(BENCH)/$@ -lm
 
 $(objects): %.o: %.c
 	$(CC) -c $(CFLAGS) $< -o $(LIB)/$@ $(INCLUDES)
